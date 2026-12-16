@@ -20,7 +20,7 @@ const EN = {
     'انفتحت: {list}': 'Now open: {list}',
     'انقفلت: {list}': 'Now closed: {list}',
     'فيه شعب جديدة، اضغط «توليد الجداول»': 'There are new sections, press “Generate schedules”',
-    'تخرج · {n} ساعات': 'Project · {n} cr',
+    'مشروع تخرج {n} ساعات': 'Project · {n} cr',
     'غداء': 'lunch',
     'المجموع': 'total',
     'صورة': 'Image',
@@ -327,7 +327,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217i';
+const BUILD = '20261217j';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

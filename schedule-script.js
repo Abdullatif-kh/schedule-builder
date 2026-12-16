@@ -1988,7 +1988,7 @@ function createScheduleCard(schedule, index) {
     const projects = units
         .map(unit => unit.theoretical || unit.practical)
         .filter(isProject)
-        .map(section => `<span class="stat is-project" title="${section.name}">${CAP_ICON}${t('تخرج · {n} ساعات', {n: parseInt(section.creditHours) || 0})}</span>`)
+        .map(section => `<span class="stat is-project" title="${section.name}">${CAP_ICON}${t('مشروع تخرج {n} ساعات', {n: parseInt(section.creditHours) || 0})}</span>`)
         .join('');
 
     const stats = [
