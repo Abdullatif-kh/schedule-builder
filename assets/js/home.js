@@ -9,8 +9,8 @@
 // truth: university-courses-scraper.js. This guarantees the script the student
 // copies is always exactly the script that lives in the repository.
 // ===============================================
-const SCRAPER_FILE = 'university-courses-scraper.js';
-const SCRAPER_RAW_URL = 'https://raw.githubusercontent.com/abdullatif-kh/schedule-builder/main/university-courses-scraper.js';
+const SCRAPER_FILE = 'assets/js/scraper.js';
+const SCRAPER_RAW_URL = 'https://raw.githubusercontent.com/abdullatif-kh/schedule-builder/main/assets/js/scraper.js';
 
 let scraperSourcePromise = null;
 
@@ -279,7 +279,7 @@ async function downloadScript() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = SCRAPER_FILE;
+    link.download = 'scraper.js';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

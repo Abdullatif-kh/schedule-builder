@@ -349,7 +349,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217o';
+const BUILD = '20261217p';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

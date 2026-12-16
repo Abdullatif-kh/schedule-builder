@@ -1,130 +1,100 @@
-# University Schedule Generator
+<div align="center">
 
-An intelligent academic schedule builder designed for university students. Automatically generates conflict-free schedules based on course availability and student preferences.
+# منظم الجدول · Schedule Organizer
 
-## Features
+**اختر موادك، ويطلع لك كل جدول دراسي ممكن بلا تعارض، مرتبة من الأفضل.**
 
-### Smart Schedule Generation
-- **Conflict Detection**: Automatically detects and prevents time conflicts between courses
-- **Multiple Solutions**: Generates hundreds of valid schedule combinations
-- **Flexible Filtering**: Customize credit hours, days, and section preferences
-- **Priority System**: Support for pre-registered sections with higher priority
+لطلاب الجامعة الإسلامية بالمدينة المنورة. يشتغل في المتصفح، بلا تسجيل وبلا سيرفر.
 
-### User-Friendly Interface
-- **Course Selection**: Easy-to-use interface for selecting courses
-- **Real-time Validation**: Instant feedback on schedule conflicts
-- **Visual Schedule Display**: Clear weekly calendar view of generated schedules
-- **Export Functionality**: Download schedules as JPEG images for easy sharing
+[**جرب الأداة**](https://abdullatif-kh.github.io/schedule-builder/) · [English](#english)
 
-### Advanced Features
-- **Preferred Instructors**: Search and pick your preferred instructors — either as a ranking boost or as a hard filter
-- **Mandatory Courses**: Mark courses as mandatory to ensure they appear in every schedule
-- **Day Selection**: Choose which days you want to attend classes
-- **Closed Sections**: Option to include or exclude closed sections
-- **Partial Schedules**: Allow schedules that don't include all selected courses
-- **Sorting**: Order results by overall score, fewest attendance days, or fewest gaps
-- **Duplicate-Free Results**: Every result is a distinct schedule, with an option to collapse schedules that share an identical timetable
-- **Scoring System**: Schedules are ranked based on quality metrics
+<img src="docs/screenshots/03-results-dark.png" alt="نتائج منظم الجدول" width="100%">
 
-## Technical Stack
+</div>
 
-### Frontend
-- Pure JavaScript (ES6+)
-- HTML5 & CSS3
+<div dir="rtl">
 
-### Libraries Used
-- `html2canvas` - For schedule export functionality
-- Cairo Font - Arabic language support
+## وش يسوي
 
+- **يطلع كل الاحتمالات.** كل تركيبة شعب ممكنة من موادك، بلا أي تعارض في الوقت.
+- **يرتبها لك.** يوازن بين أيام الدوام والبريكات وشعبك المسجلة والشعب المفتوحة، أو ترتب أنت باللي يهمك.
+- **يحترم يومك.** أيام الدوام، عدد الساعات، أوقات أنت مشغول فيها، وبريك غداء في وقت مطعم الجامعة.
+- **يفهم موادك.** النظري مع العملي، المواد الصفرية، مشروع التخرج، والشعب المقفلة.
+- **تشاركه.** رابط للجدول ترسله لصاحبك، أو صورة عالية الدقة.
+- **عربي وإنجليزي**، فاتح وداكن، وعلى الجوال.
 
-## File Structure
+## الخيارات
 
-```
-project/
-├── index.html                      # Landing page
-├── schedule-builder.html           # Main schedule builder interface
-├── styles.css                      # Global styles
-├── landing-script.js               # Landing page logic
-├── schedule-script.js              # Core scheduling algorithm
-├── export-schedule.js              # Export functionality
-└── university-courses-scraper.js   # Data extraction tool (single source of truth)
-```
+<img src="docs/screenshots/02-options.png" alt="خيارات بناء الجدول" width="100%">
 
-The landing page fetches `university-courses-scraper.js` at runtime instead of
-embedding a copy, so the script a student copies is always the script in the
-repository. (This means the landing page needs to be served over HTTP — opening
-`index.html` directly from disk with `file://` will block the fetch.)
+## فاتح أو داكن
 
-## Usage
+<img src="docs/screenshots/04-results-light.png" alt="النتائج في الوضع الفاتح" width="100%">
 
-### Option A — Chrome Extension (recommended)
-1. Install the [IU Extension](https://github.com/Abdullatif-kh/IU-Extension) (it lives in its own repository)
-2. Open your university's "offered courses" page
-3. Click the extension icon and press "ابدأ السحب"
-4. The extension then drives the tab to the "registered courses" page, reads the
-   sections you are already registered in, and fills them into the builder
-5. The schedule builder opens automatically with everything loaded
+## تشاركه مع صاحبك
 
-### Option B — Console Script
-1. Navigate to your university's course registration system
-2. Open browser developer console (F12)
-3. Paste and run the scraper script
-4. Save the generated JSON file
+الجدول كامل محفوظ داخل الرابط نفسه، فما ينرفع لأي مكان.
 
-### Schedule Generation
-1. Upload the JSON file on the landing page (skipped when using the extension)
-2. Select desired courses
-3. Configure preferences (credit hours, days, preferred instructors, etc.)
-4. Click "Generate Schedules"
-5. Sort the results, then browse and export your preferred schedule
+<img src="docs/screenshots/05-shared.png" alt="جدول مشارك برابط" width="100%">
 
-## Development
+## كيف تبدا
 
-```bash
-# Serve locally (the landing page fetches the scraper over HTTP)
-python3 -m http.server 8000
+افتح [الموقع](https://abdullatif-kh.github.io/schedule-builder/) وادخل موادك بواحدة من هذي:
 
-# The extension's copy of the scraper is regenerated from the IU-Extension repository
-```
+1. **إضافة كروم**، قريباً في متجر كروم.
+2. **زر في المفضلة**، تضغطه وأنت في صفحة المقررات المطروحة. بلا أي تثبيت.
+3. **رفع ملف** المواد إذا كان عندك.
 
-## Algorithm
+<img src="docs/screenshots/01-home.png" alt="الصفحة الرئيسية" width="100%">
 
-The schedule generator uses a **backtracking algorithm** with the following approach:
+## الخصوصية
 
-1. **Pruning**: Sections on excluded days (and, optionally, closed sections or
-   non-preferred instructors) are dropped before the search starts
-2. **Course Combination**: Generate all possible section combinations for selected courses
-3. **Conflict Detection**: Check for time conflicts incrementally as each section is added
-4. **Recording**: A schedule is recorded only when its branch is complete, and only
-   if its section-set fingerprint has not been seen — this is what keeps results
-   free of duplicates
-5. **Scoring**: Rank schedules based on:
-   - Preferred instructors
-   - Open vs closed sections
-   - Gap minimization between classes
-   - Course distribution across days
+بناء الجداول كله يصير على جهازك. ما فيه حسابات، ولا سيرفر، ولا تتبع. التفاصيل في [سياسة الخصوصية](https://abdullatif-kh.github.io/schedule-builder/privacy.html).
 
-Sections you are already registered in are kept in the pool even when closed,
-but they carry no scoring bonus — they are scored as open sections. Ranking by
-what you already hold would push worse timetables to the top.
+## تنبيه
 
-## Performance
+أداة طلابية مستقلة، سواها طالب بجهد شخصي. لا تتبع الجامعة ولا تمثلها، وما تسجل لك أي مادة. راجع جدولك في موقع الجامعة قبل ما تعتمد عليه.
 
-- **Processing Speed**: Generates 1000+ schedules in ~2-3 seconds
-- **Export Speed**: JPEG export in 1-1.5 seconds
-- **Memory Efficient**: Handles large course datasets without performance degradation
-
-## Browser Support
-
-- Chrome (recommended)
-- Firefox
-- Safari
-- Edge
-
-## Contact
-
-For questions or feedback, please open an issue on GitHub.
+</div>
 
 ---
 
-**Note**: This tool is independent and not officially affiliated with any university.
+## English
+
+Pick your courses and get every class schedule that fits without a conflict, best first. Made for students of the Islamic University of Madinah.
+
+- Searches every valid combination of sections, including theory and lab pairs
+- Ranks by days on campus, break time, open sections and your registered sections, or by your own priorities
+- Credit range, days off, busy times and a lunch break
+- Share a schedule as a link or a high resolution image
+- Arabic and English, light and dark, desktop and mobile
+- Runs entirely in the browser: no accounts, no server, no tracking
+
+**[Open the app](https://abdullatif-kh.github.io/schedule-builder/)**
+
+### Project layout
+
+```
+├── index.html              Home page
+├── schedule-builder.html   The organizer
+├── privacy.html            Privacy policy
+├── version.json            Current release, checked by open pages
+├── assets
+│   ├── css/styles.css
+│   └── js
+│       ├── builder.js      Schedule generation, ranking and UI
+│       ├── export.js       Save a schedule as an image
+│       ├── home.js         Home page
+│       ├── i18n.js         Arabic / English and theme
+│       ├── import.js       The bookmark importer
+│       └── scraper.js      Console script (legacy import)
+└── docs/screenshots
+```
+
+Plain HTML, CSS and JavaScript. No build step: serve the folder with any static server.
+
+### Contact
+
+[@Abdullatif-kh](https://github.com/Abdullatif-kh)
+
+This is an independent student project. It is not affiliated with or endorsed by the Islamic University of Madinah.
