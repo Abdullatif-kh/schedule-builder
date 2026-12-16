@@ -5,6 +5,8 @@
 
 const EN = {
     // shared
+    'إذا ما اخترت شيء، نرتب بأقل أيام دوام وبعدها أقل بريكات.': 'If you pick nothing, we sort by fewest days, then shortest breaks.',
+    'تقدر تختار أكثر من خيار. رقم 1 له الأفضلية الأعلى، وكل ما كبر الرقم قلت الأفضلية. اضغط الخيار مرة ثانية عشان تلغيه.': 'You can pick more than one. Number 1 has the highest priority, and a bigger number means a lower priority. Tap an option again to remove it.',
     'مفتوحة وغير مسجلة': 'Open, not registered',
     'شعبة مغلقة': 'Closed section',
     'شعبة مسجلة': 'Registered section',
@@ -263,7 +265,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217c';
+const BUILD = '20261217d';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
