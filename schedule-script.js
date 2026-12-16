@@ -197,7 +197,7 @@ function selectForNewData(rawData) {
     setupCourseSelection();
 
     const stamp = JSON.stringify([rawData.generatedAt || '', codes, [...zeroCourses]]);
-    if (readPref('sb_data_stamp') !== stamp) {
+    if (!isPinned() && readPref('sb_data_stamp') !== stamp) {
         selectedCourses = new Set(codes);
         mandatoryCourses = new Set(zeroCourses);
         writePref('sb_data_stamp', stamp);
@@ -205,6 +205,22 @@ function selectForNewData(rawData) {
     syncSelectionInputs();
     saveChoices();
 }
+
+const isPinned = () => readPref('sb_pinned') === '1';
+
+function renderPin() {
+    const pinned = isPinned();
+    document.getElementById('pinBtn').setAttribute('aria-pressed', String(pinned));
+    document.getElementById('pinLabel').textContent = t(pinned ? 'اختياراتك مثبتة، اضغط للإلغاء' : 'ثبت اختياراتي');
+}
+
+document.getElementById('pinBtn').addEventListener('click', () => {
+    writePref('sb_pinned', isPinned() ? '0' : '1');
+    renderPin();
+    saveChoices();
+});
+window.addEventListener('sb:lang', renderPin);
+renderPin();
 
 function syncSelectionInputs() {
     Object.keys(courseUnits).forEach(code => {
@@ -265,7 +281,21 @@ function decodeArabicText(text) {
     return result;
 }
 
+// Field training is recorded by the university itself; students never register it.
+const isFieldTraining = course => /تدريب\s+(ال)?ميداني/.test(course.name);
+// A graduation project counts toward the hours but has no place in the week.
+const isProject = course => /مشروع\s+(ال)?تخرج/.test(course.name);
+
 function decodeCoursesData(rawData) {
+    const data = decodeCourses(rawData);
+    data.courses = data.courses.filter(course => !isFieldTraining(course));
+    data.courses.forEach(course => {
+        if (isProject(course)) course.schedule.sessions = [];
+    });
+    return data;
+}
+
+function decodeCourses(rawData) {
     return {
         ...rawData,
         courses: rawData.courses.map(course => ({
@@ -338,7 +368,7 @@ function setupCourseUnits() {
                 courseUnits[courseCode].push({
                     type: 'practical',
                     practical: course,
-                    totalCredits: 0
+                    totalCredits: parseInt(course.creditHours) || 0
                 });
             }
         }
@@ -614,6 +644,7 @@ function deselectAllCourses() {
 function applyScrapedRegisteredSections(rawData) {
     const scraped = rawData && rawData.registeredSections;
     if (!Array.isArray(scraped) || scraped.length === 0) return;
+    if (isPinned() && DOM.registeredSectionsInput.value.trim()) return;
 
     DOM.registeredSectionsInput.value = scraped.join(', ');
     updateRegisteredSections();
@@ -965,6 +996,8 @@ function scheduleTimeSignature(units) {
     units.forEach(unit => {
         [unit.theoretical, unit.practical].forEach(section => {
             if (!section || !section.schedule || !section.schedule.sessions) return;
+            // A course with no times still makes the schedule a different one
+            if (section.schedule.sessions.length === 0) slots.push(`${section.code}@none`);
             section.schedule.sessions.forEach(session => {
                 slots.push(`${section.code}@${session.day}:${session.startTime}-${session.endTime}`);
             });
@@ -1028,7 +1061,9 @@ function generateAllSchedulesComprehensive() {
         return {
             code: courseCode,
             units: units,
-            isMandatory: mandatoryCourses.has(courseCode)
+            // A selected graduation project goes into every schedule
+            isMandatory: mandatoryCourses.has(courseCode) ||
+                units.some(unit => isProject(unit.theoretical || unit.practical))
         };
     });
 
@@ -1302,12 +1337,19 @@ function createScheduleCard(schedule, index) {
     const stat = (value, label, extra = '') =>
         `<span class="stat${extra}"><b>${value}</b>${t(label)}</span>`;
 
+    const projects = units
+        .map(unit => unit.theoretical || unit.practical)
+        .filter(isProject)
+        .map(section => `<span class="stat is-project">${t('{name} · {n} ساعات', {name: section.name, n: parseInt(section.creditHours) || 0})}</span>`)
+        .join('');
+
     const stats = [
         stat(units.length, 'مواد'),
         stat(totalCredits, 'ساعة'),
         daysUsed > 0 ? stat(daysUsed, 'أيام دوام') : '',
         totalGapMinutes > 0 ? stat(formatDuration(totalGapMinutes), 'بريكات', ' is-accent') : '',
-        closedSections > 0 ? stat(closedSections, closedSections === 1 ? 'شعبة مغلقة' : 'شعب مغلقة', ' is-closed') : ''
+        closedSections > 0 ? stat(closedSections, closedSections === 1 ? 'شعبة مغلقة' : 'شعب مغلقة', ' is-closed') : '',
+        projects
     ].join('');
 
     card.innerHTML = `
@@ -1388,6 +1430,7 @@ function createWeeklySchedule(units) {
                     <div class="session-name">${section.name}</div>
                     <div class="session-time">${convertTo12Hour(session.startTime)} - ${convertTo12Hour(session.endTime)}</div>
                     <div class="session-chips">
+                        <span class="chip chip-type">${t(session.type)}</span>
                         ${session.room ? `<span class="chip chip-room">${session.room}</span>` : ''}
                         <span class="chip">${section.sectionId}</span>
                         <span class="chip">${section.code}</span>

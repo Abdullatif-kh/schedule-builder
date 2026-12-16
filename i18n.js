@@ -5,6 +5,22 @@
 
 const EN = {
     // shared
+    'موادك': 'Your courses',
+    'كم ساعة تبي تسجل؟': 'How many credit hours?',
+    'كم جدول يطلع لك؟': 'How many schedules to show?',
+    'الأيام اللي تقدر تداوم فيها': 'Days you can attend',
+    'دكاترة تفضلهم': 'Instructors you prefer',
+    'بس شعب دكاترتي': 'Only my instructors’ sections',
+    'اعرض الشعب المقفلة': 'Show closed sections',
+    'اعرض جداول ناقصة مواد': 'Show schedules missing some courses',
+    'لا تكرر نفس الجدول': 'Don’t repeat the same schedule',
+    'شعبك المسجلة': 'Your registered sections',
+    'الأفضل لك': 'Best for you',
+    'أقل بريكات': 'Shortest breaks',
+    'تثبت المواد والخيارات اللي حطيتها. لو سحبت موادك من الإضافة مرة ثانية ما تتغير.': 'Keeps the courses and options you picked, even if you fetch your courses from the extension again.',
+    'ثبت اختياراتي': 'Lock my choices',
+    'اختياراتك مثبتة، اضغط للإلغاء': 'Choices locked, click to unlock',
+    '{name} · {n} ساعات': '{name} · {n} credits',
     'اختر موادك، ويطلع لك كل جدول ممكن بلا تعارض': 'Pick your courses and get every schedule that fits without a conflict',
     'تدخل الشعب المقفلة في الجداول، لو تنتظر وحدة تنفتح.': 'Adds closed sections, in case you are waiting for one to open.',
     'يطلع لك جداول حتى لو ما دخلت فيها كل موادك.': 'Shows schedules even if not all your courses fit.',
@@ -179,7 +195,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261216c';
+const BUILD = '20261216d';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
@@ -195,7 +211,7 @@ function t(text, vars) {
     // Containers the page scripts fill in themselves (already through t())
     const DYNAMIC = '#resultsCount, #loadMoreHint, #fileName, #fileSize, #toastMessage, #coursesList, ' +
         '#instructorsList, #schedulesGrid, #preferredInstructorsDisplay, #registeredSectionsDisplay, ' +
-        '#scriptCode, script, .lang-toggle';
+        '#scriptCode, #pinLabel, script, .lang-toggle';
     const textOrigins = new WeakMap();
     const attrOrigins = new WeakMap();
     let titleOrigin = null;
