@@ -5,6 +5,10 @@
 
 const EN = {
     // shared
+    'مفتوحة غير مسجلة': 'Open, not registered',
+    'مغلقة غير مسجلة': 'Closed, not registered',
+    'مسجلة': 'Registered',
+    'إذا ما اخترت شيء، نختار لك أفضل توازن بين أيام الدوام، والبريكات، وشعبك المسجلة، والشعب المفتوحة، والدكاترة المفضلين.': 'If you pick nothing, we choose the best balance between days, breaks, your registered sections, open sections and your preferred instructors.',
     'إذا ما اخترت شيء، نرتب بأقل أيام دوام وبعدها أقل بريكات.': 'If you pick nothing, we sort by fewest days, then shortest breaks.',
     'تقدر تختار أكثر من خيار. رقم 1 له الأفضلية الأعلى، وكل ما كبر الرقم قلت الأفضلية. اضغط الخيار مرة ثانية عشان تلغيه.': 'You can pick more than one. Number 1 has the highest priority, and a bigger number means a lower priority. Tap an option again to remove it.',
     'مفتوحة وغير مسجلة': 'Open, not registered',
@@ -265,7 +269,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217d';
+const BUILD = '20261217e';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

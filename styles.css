@@ -2071,3 +2071,19 @@ body {
     line-height: 1.7;
     color: var(--muted);
 }
+
+/* أخضر منقط: مفتوحة غير مسجلة. أحمر منقط: مغلقة غير مسجلة. بلا إطار: مسجلة. */
+.session-card.is-open,
+.legend i.is-open,
+:root[data-theme="light"] .legend i.is-open {
+    border-style: dashed;
+    border-color: #22a95b;
+}
+
+.session-card.is-registered {
+    border-color: var(--card-border);
+}
+
+.session-card.is-practical.is-registered {
+    border-color: transparent;
+}

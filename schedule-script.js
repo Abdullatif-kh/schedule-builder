@@ -1400,15 +1400,45 @@ function generateMandatoryCombinations(mandatoryOptions, maxCredits) {
 // Functions for rendering generated schedules
 // ===============================================
 
-// Ranking. Each key turns a schedule into one number, smaller is better. The
-// numbers are computed once per schedule and then compared in order: the next
-// key only decides between schedules the previous one found equal.
+// Ranking.
+//
+// By default a schedule is judged by its total cost, in minutes of the
+// student's week: every drawback adds to it and every advantage takes off. This
+// is the weighted soft-constraint model used in university timetabling. Judging
+// by one criterion after another does not work here: "fewest days first" would
+// prefer 3 days with 15 hours of breaks over 4 days with half an hour.
+const COST = {
+    day: 240,               // coming to university one more day is as bad as 4 hours of breaks
+    longBreakFrom: 120,     // a break longer than 2 hours...
+    longBreak: 0.5,         // ...costs half as much again for every minute past that
+    closedCourse: 180,      // a course that needs a closed section may not be registrable
+    registeredCourse: -120, // a course that keeps the section the student already holds
+    preferredCourse: -90    // a course with one of the student's preferred instructors
+};
+
+function scheduleCost(s) {
+    let cost = s.daysUsed * COST.day
+        + s.totalGapMinutes
+        + Math.max(0, s.longestGap - COST.longBreakFrom) * COST.longBreak;
+    for (const unit of s.units) {
+        let closed = false, registered = false;
+        for (const section of [unit.theoretical, unit.practical]) {
+            if (!section) continue;
+            if (registeredSections.has(section.sectionId)) registered = true;
+            else if (section.status !== 'مفتوحة') closed = true;
+        }
+        if (closed) cost += COST.closedCourse;
+        if (registered) cost += COST.registeredCourse;
+        if (preferredInstructors.size && unitHasPreferredInstructor(unit)) cost += COST.preferredCourse;
+    }
+    return cost;
+}
+
+// What the student can put first with "sort by". Smaller is better.
 const half = minutes => Math.round(minutes / 30);
 
 const SORT_VALUES = {
     days: s => s.daysUsed,
-    // The longest break is added on top of the total, so one four-hour break
-    // ranks worse than four one-hour breaks
     gaps: s => half(s.totalGapMinutes + s.longestGap),
     early: s => half(s.avgEnd),
     late: (s, from) => {
@@ -1421,9 +1451,6 @@ const SORT_VALUES = {
     hours: s => -s.totalCredits
 };
 
-// What decides when the student has not said otherwise, in this order
-const DEFAULT_ORDER = ['days', 'gaps', 'open', 'doctors'];
-
 function sortSchedules(schedules) {
     // The preferred instructors can change after the schedules were generated
     for (const s of schedules) {
@@ -1431,14 +1458,14 @@ function sortSchedules(schedules) {
     }
 
     const from = parseInt(DOM.lateHour.value) || 600;
-    // A schedule with more of the student's courses always comes first
+    // In order: more of the student's courses, lunch if they asked for it, their
+    // own "sort by" choices as numbered, and the total cost for everything else.
     const values = [s => -s.units.length];
     if (DOM.lunchMode.value === 'some') values.push(s => s.daysUsed - s.lunchDays);
-    for (const key of [...sortPriority, ...DEFAULT_ORDER.filter(key => !sortPriority.includes(key))]) {
-        values.push(s => SORT_VALUES[key](s, from));
-    }
-    values.push(s => -s.score);
+    for (const key of sortPriority) values.push(s => SORT_VALUES[key](s, from));
+    values.push(scheduleCost, s => -s.score);
 
+    // Each value is computed once per schedule, then compared in order
     const width = values.length;
     const keys = new Float64Array(schedules.length * width);
     schedules.forEach((s, i) => {
@@ -1774,13 +1801,13 @@ function createWeeklySchedule(units) {
 
         sessions.forEach(session => {
             const section = session.section;
-            let status = '', statusLabel = '';
+            let status = ' is-open', statusLabel = t('مفتوحة غير مسجلة');
             if (registeredSections.has(section.sectionId)) {
                 status = ' is-registered';
-                statusLabel = t('شعبة مسجلة');
+                statusLabel = t('مسجلة');
             } else if (section.status !== 'مفتوحة') {
                 status = ' is-closed';
-                statusLabel = t('شعبة مغلقة');
+                statusLabel = t('مغلقة غير مسجلة');
             }
 
             const name = normalizeInstructor(section.instructor);
