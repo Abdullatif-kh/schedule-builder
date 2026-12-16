@@ -58,7 +58,9 @@ const DOM = {
     resultsSection: document.getElementById('resultsSection'),
     resultsCount: document.getElementById('resultsCount'),
     schedulesGrid: document.getElementById('schedulesGrid'),
-    sortMode: document.getElementById('sortMode'),
+    sortChips: document.getElementById('sortChips'),
+    lunchMode: document.getElementById('lunchMode'),
+    lunchMinutes: document.getElementById('lunchMinutes'),
     loadMoreContainer: document.getElementById('loadMoreContainer'),
     loadMoreBtn: document.getElementById('loadMoreBtn'),
     loadMoreHint: document.getElementById('loadMoreHint'),
@@ -143,7 +145,29 @@ function loadCourseData(storedData) {
 // Everything the student picked survives a reload or a closed tab.
 // ===============================================
 const CHOICES_KEY = 'sb_choices';
-const SAVED_FIELDS = ['minCredits', 'maxCredits', 'maxResults', 'registeredSectionsInput', 'sortMode'];
+const SAVED_FIELDS = ['minCredits', 'maxCredits', 'maxResults', 'registeredSectionsInput', 'lunchMode', 'lunchMinutes'];
+
+// What the student sorts by, most important first
+const SORT_KEYS = ['days', 'gaps', 'early', 'late', 'doctors', 'hours'];
+let sortPriority = [];
+
+function renderSortChips() {
+    DOM.sortChips.querySelectorAll('button[data-sort]').forEach(button => {
+        const place = sortPriority.indexOf(button.dataset.sort);
+        button.setAttribute('aria-pressed', String(place >= 0));
+        button.querySelector('i').textContent = place >= 0 ? place + 1 : '';
+    });
+}
+
+function renderLunch() {
+    document.querySelectorAll('#lunchChoices button').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.value === DOM.lunchMode.value));
+    });
+    document.getElementById('lunchLength').hidden = DOM.lunchMode.value === 'off';
+}
+
+renderSortChips();
+renderLunch();
 const SAVED_CHECKS = ['includeClosedSections', 'allowPartialSchedules', 'hideIdenticalTimes', 'strictInstructors',
     'day_1', 'day_2', 'day_3', 'day_4', 'day_5'];
 
@@ -152,6 +176,7 @@ function saveChoices() {
         courses: [...selectedCourses],
         mandatory: [...mandatoryCourses],
         instructors: [...preferredInstructors],
+        sort: sortPriority,
         fields: {},
         checks: {}
     };
@@ -178,6 +203,11 @@ function restoreChoices() {
         const value = choices.checks && choices.checks[id];
         if (typeof value === 'boolean') document.getElementById(id).checked = value;
     });
+
+    sortPriority = list(choices.sort).filter(key => SORT_KEYS.includes(key));
+    if (!['off', 'some', 'all'].includes(DOM.lunchMode.value)) DOM.lunchMode.value = 'off';
+    renderSortChips();
+    renderLunch();
 
     syncSelectionInputs();
     updatePreferredInstructorsDisplay();
@@ -211,7 +241,7 @@ const isPinned = () => readPref('sb_pinned') === '1';
 function renderPin() {
     const pinned = isPinned();
     document.getElementById('pinBtn').setAttribute('aria-pressed', String(pinned));
-    document.getElementById('pinLabel').textContent = t(pinned ? 'اختياراتك مثبتة، اضغط للإلغاء' : 'ثبت اختياراتي');
+    document.getElementById('pinLabel').textContent = t(pinned ? 'اختياراتك محفوظة، اضغط لإلغاء الحفظ' : 'احفظ اختياراتي');
 }
 
 document.getElementById('pinBtn').addEventListener('click', () => {
@@ -543,7 +573,7 @@ function setupCourseSelection() {
                 </div>
                 <label class="course-mandatory">
                     <input type="checkbox" id="mandatory_${code}" value="${code}">
-                    ${t('إجبارية في كل جدول')}
+                    ${t('مادة إجبارية (لازم تكون في كل جدول)')}
                 </label>
             `;
 
@@ -568,10 +598,29 @@ function setupEventListeners() {
     DOM.instructorSearch.addEventListener('input', filterInstructorList);
 
     // Re-sort already generated results without regenerating them
-    DOM.sortMode.addEventListener('change', () => {
-        if (lastSchedules.length > 0) {
-            renderSchedules();
+    DOM.sortChips.addEventListener('click', event => {
+        const button = event.target.closest('button[data-sort]');
+        if (!button) return;
+        const key = button.dataset.sort;
+        if (key === 'doctors' && preferredInstructors.size === 0 && !sortPriority.includes(key)) {
+            showToast(t('اختر الدكاترة المفضلين أول'), 'error');
+            DOM.instructorSearch.closest('.control-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
         }
+        sortPriority = sortPriority.includes(key)
+            ? sortPriority.filter(k => k !== key)
+            : [...sortPriority, key];
+        renderSortChips();
+        saveChoices();
+        if (lastSchedules.length > 0) renderSchedules();
+    });
+
+    document.getElementById('lunchChoices').addEventListener('click', event => {
+        const button = event.target.closest('button[data-value]');
+        if (!button) return;
+        DOM.lunchMode.value = button.dataset.value;
+        renderLunch();
+        saveChoices();
     });
 
     // Incremental rendering
@@ -584,7 +633,6 @@ function setupEventListeners() {
     const panel = document.querySelector('.controls-panel');
     panel.addEventListener('change', saveChoices);
     panel.addEventListener('input', saveChoices);
-    DOM.sortMode.addEventListener('change', saveChoices);
     DOM.selectAllBtn.addEventListener('click', saveChoices);
     DOM.deselectAllBtn.addEventListener('click', saveChoices);
 }
@@ -797,7 +845,7 @@ function unitFitsSelectedDays(unit, selectedDays) {
 }
 
 // Validate that a schedule has no conflicts
-function isValidSchedule(units) {
+function isValidSchedule(units, selectedDays = getSelectedDays()) {
     const allSessions = [];
     units.forEach(unit => allSessions.push(...getUnitSessions(unit)));
 
@@ -811,7 +859,6 @@ function isValidSchedule(units) {
     }
 
     // Check that all sessions are on selected days
-    const selectedDays = getSelectedDays();
     for (const session of allSessions) {
         if (!selectedDays.includes(session.day)) {
             return false; // Session on non-selected day
@@ -1010,137 +1057,191 @@ function scheduleTimeSignature(units) {
 // Reason the last run produced nothing useful (shown in the empty state)
 let lastGenerationIssue = '';
 
-// Comprehensive schedule generation algorithm
-function generateAllSchedulesComprehensive() {
-    const startTime = performance.now();
-    lastGenerationIssue = '';
+// The university restaurant serves lunch from 10:30 to 14:00
+const LUNCH_FROM = 10 * 60 + 30;
+const LUNCH_TO = 14 * 60;
+const SEARCH_CAP = 200000;
 
-    // Get settings
-    const minCredits = parseInt(DOM.minCredits.value);
-    const maxCredits = parseInt(DOM.maxCredits.value);
-    const maxResults = parseInt(DOM.maxResults.value);
-    const includeClosedSections = DOM.includeClosedSections.checked;
-    const allowPartialSchedules = DOM.allowPartialSchedules.checked;
-    const hideIdenticalTimes = DOM.hideIdenticalTimes.checked;
-    const strictInstructors = DOM.strictInstructors.checked && preferredInstructors.size > 0;
-    const selectedDays = getSelectedDays();
+// A break between two classes that is long enough for lunch while it is served
+function isLunchGap(gap) {
+    if (DOM.lunchMode.value === 'off') return false;
+    const free = Math.min(timeToMinutes(gap.beforeTime), LUNCH_TO) - Math.max(timeToMinutes(gap.afterTime), LUNCH_FROM);
+    return free >= (parseInt(DOM.lunchMinutes.value) || 30);
+}
+
+function readSettings() {
+    return {
+        minCredits: parseInt(DOM.minCredits.value),
+        maxCredits: parseInt(DOM.maxCredits.value),
+        includeClosedSections: DOM.includeClosedSections.checked,
+        allowPartialSchedules: DOM.allowPartialSchedules.checked,
+        hideIdenticalTimes: DOM.hideIdenticalTimes.checked,
+        strictInstructors: DOM.strictInstructors.checked && preferredInstructors.size > 0,
+        selectedDays: getSelectedDays(),
+        mandatory: new Set(mandatoryCourses),
+        lunchMode: DOM.lunchMode.value,
+        lunchMinutes: parseInt(DOM.lunchMinutes.value) || 30
+    };
+}
+
+// Days attended, average first and last class, and how many of those days
+// leave a long enough free stretch while the restaurant is open.
+function measureWeek(units, lunchMinutes) {
+    const days = {};
+    units.forEach(unit => {
+        getUnitSessions(unit).forEach(session => {
+            (days[session.day] ||= []).push([timeToMinutes(session.startTime), timeToMinutes(session.endTime)]);
+        });
+    });
+
+    const all = Object.values(days);
+    let lunchDays = 0, starts = 0, ends = 0;
+    all.forEach(classes => {
+        classes.sort((a, b) => a[0] - b[0]);
+        starts += classes[0][0];
+        ends += Math.max(...classes.map(c => c[1]));
+        let free = LUNCH_FROM, longest = 0;
+        classes.forEach(([start, end]) => {
+            longest = Math.max(longest, Math.min(start, LUNCH_TO) - free);
+            free = Math.max(free, end);
+        });
+        longest = Math.max(longest, LUNCH_TO - free);
+        if (longest >= lunchMinutes) lunchDays++;
+    });
+
+    return {
+        daysUsed: all.length,
+        lunchDays,
+        avgStart: all.length ? starts / all.length : 0,
+        avgEnd: all.length ? ends / all.length : 0
+    };
+}
+
+// Searches every combination and leaves ranking to sortSchedules(). With
+// `probe` it only answers "is there at least one?", for explaining an empty run.
+function generateAllSchedulesComprehensive(settings = readSettings(), probe = false) {
+    const {
+        minCredits, maxCredits, includeClosedSections, allowPartialSchedules,
+        hideIdenticalTimes, strictInstructors, selectedDays
+    } = settings;
+
+    const report = message => {
+        if (!probe) lastGenerationIssue = message;
+        return [];
+    };
+    if (!probe) lastGenerationIssue = '';
+
+    const limit = probe ? 1 : SEARCH_CAP;
+    const deadline = performance.now() + (probe ? 700 : 6000);
+    let steps = 0;
+    let stopped = false;
 
     const allSchedules = [];
     const seenSignatures = new Set();
-    const seenTimeSignatures = new Set();
+    const byTimes = new Map();
 
-    // Prepare course options
     const courseOptions = Array.from(selectedCourses).map(courseCode => {
         let units = courseUnits[courseCode] || [];
+        const first = units[0] && (units[0].theoretical || units[0].practical);
 
         // Drop units that meet on an excluded day. Pruning here shrinks the
         // search tree instead of throwing whole schedules away at the end.
         units = units.filter(unit => unitFitsSelectedDays(unit, selectedDays));
 
-        // Filter out closed sections if not including them
+        // Registered sections stay in the pool even when closed
         if (!includeClosedSections) {
-            units = units.filter(unit => {
-                // Registered sections stay in the pool even when closed — that
-                // is the only special treatment they get.
-                const theoreticalOpen = !unit.theoretical || isSectionAvailable(unit.theoretical);
-                const practicalOpen = !unit.practical || isSectionAvailable(unit.practical);
-                return theoreticalOpen && practicalOpen;
-            });
+            units = units.filter(unit =>
+                (!unit.theoretical || isSectionAvailable(unit.theoretical)) &&
+                (!unit.practical || isSectionAvailable(unit.practical)));
         }
 
-        // Strict mode: keep only preferred instructors, but only for courses
-        // where a preferred instructor actually teaches — otherwise the course
-        // would silently vanish from every schedule.
+        // Strict mode only applies to courses a preferred instructor teaches,
+        // otherwise the course would silently vanish from every schedule.
         if (strictInstructors) {
             const preferredUnits = units.filter(unitHasPreferredInstructor);
-            if (preferredUnits.length > 0) {
-                units = preferredUnits;
-            }
+            if (preferredUnits.length > 0) units = preferredUnits;
         }
 
         return {
             code: courseCode,
-            units: units,
+            name: first ? first.name : courseCode,
+            units,
             // A selected graduation project goes into every schedule
-            isMandatory: mandatoryCourses.has(courseCode) ||
-                units.some(unit => isProject(unit.theoretical || unit.practical))
+            isMandatory: settings.mandatory.has(courseCode) || !!(first && isProject(first))
         };
     });
 
-    // A mandatory course with no usable section makes every schedule impossible
-    const blockedMandatory = courseOptions
-        .filter(option => option.isMandatory && option.units.length === 0)
-        .map(option => option.code);
+    const names = options => options.map(option => option.name).join('، ');
 
+    const blockedMandatory = courseOptions.filter(option => option.isMandatory && option.units.length === 0);
     if (blockedMandatory.length > 0) {
-        lastGenerationIssue = t('لا توجد شعبة متاحة للمواد الإجبارية: {list}. راجع الأيام المختارة أو الشعب المغلقة', {list: blockedMandatory.join('، ')});
-        console.log(lastGenerationIssue);
-        return [];
+        return report(t('هذي المواد إجبارية وما لها شعبة تناسب اختياراتك: {list}', {list: names(blockedMandatory)}));
+    }
+
+    const empty = courseOptions.filter(option => option.units.length === 0);
+    if (!allowPartialSchedules && empty.length > 0) {
+        return report(t('هذي المواد ما لها شعبة تناسب اختياراتك: {list}', {list: names(empty)}));
     }
 
     const usableOptions = courseOptions.filter(option => option.units.length > 0);
     const mandatoryOptions = usableOptions.filter(option => option.isMandatory);
     const optionalOptions = usableOptions.filter(option => !option.isMandatory);
 
-    console.log('Generating schedules...');
-    console.log(`Mandatory courses: ${mandatoryOptions.length}`);
-    console.log(`Optional courses: ${optionalOptions.length}`);
-
-    function reachedLimit() {
-        return maxResults > 0 && allSchedules.length >= maxResults;
+    function shouldStop() {
+        if (stopped) return true;
+        if (allSchedules.length >= limit || ((++steps & 1023) === 0 && performance.now() > deadline)) {
+            stopped = true;
+        }
+        return stopped;
     }
 
-    // Record a finished schedule. Every filter that decides whether a
-    // combination deserves to be shown lives here, in one place.
     function recordSchedule(currentSchedule, totalCredits) {
         if (currentSchedule.length === 0) return;
         if (totalCredits < minCredits || totalCredits > maxCredits) return;
-
-        // "Full schedules only" means every usable selected course is present
         if (!allowPartialSchedules && currentSchedule.length < usableOptions.length) return;
 
-        // Exact duplicate: same sections, already recorded
         const signature = scheduleSignature(currentSchedule);
         if (seenSignatures.has(signature)) return;
         seenSignatures.add(signature);
 
-        // Optional: collapse schedules that look identical in the weekly grid
+        if (!isValidSchedule(currentSchedule, selectedDays)) return;
+
+        const week = measureWeek(currentSchedule, settings.lunchMinutes);
+        if (settings.lunchMode === 'all' && week.lunchDays < week.daysUsed) return;
+
+        const totalGapMinutes = sumGapMinutes(calculateDailyGaps(currentSchedule));
+        const schedule = {
+            units: [...currentSchedule],
+            totalCredits,
+            score: calculateScheduleScore(currentSchedule, totalGapMinutes),
+            totalGapMinutes,
+            ...week
+        };
+
+        // Of the schedules that look identical in the week, keep the best one:
+        // an open section must not lose to a closed one found before it.
         if (hideIdenticalTimes) {
-            const timeSignature = scheduleTimeSignature(currentSchedule);
-            if (seenTimeSignatures.has(timeSignature)) return;
-            seenTimeSignatures.add(timeSignature);
+            const times = scheduleTimeSignature(currentSchedule);
+            const at = byTimes.get(times);
+            if (at !== undefined) {
+                if (schedule.score > allSchedules[at].score) allSchedules[at] = schedule;
+                return;
+            }
+            byTimes.set(times, allSchedules.length);
         }
 
-        if (!isValidSchedule(currentSchedule)) return;
-
-        // Metrics are computed once here and reused for sorting and display
-        const dailyGaps = calculateDailyGaps(currentSchedule);
-        const totalGapMinutes = sumGapMinutes(dailyGaps);
-
-        allSchedules.push({
-            units: [...currentSchedule],
-            totalCredits: totalCredits,
-            score: calculateScheduleScore(currentSchedule, totalGapMinutes),
-            daysUsed: Object.keys(dailyGaps).length,
-            totalGapMinutes: totalGapMinutes
-        });
+        allSchedules.push(schedule);
     }
 
-    // Recursive function to generate combinations.
-    // Schedules are recorded only when the branch is finished — recording at
-    // every node used to emit the same schedule once per remaining course.
     function generateCombinations(currentSchedule, courseIndex, totalCredits) {
-        if (reachedLimit()) return;
+        if (shouldStop()) return;
 
         if (courseIndex >= optionalOptions.length) {
             recordSchedule(currentSchedule, totalCredits);
             return;
         }
 
-        // Try adding each unit of current course
-        const currentCourse = optionalOptions[courseIndex];
-
-        for (const unit of currentCourse.units) {
+        for (const unit of optionalOptions[courseIndex].units) {
             const newCredits = totalCredits + unit.totalCredits;
 
             if (newCredits > maxCredits) continue;
@@ -1150,7 +1251,7 @@ function generateAllSchedulesComprehensive() {
             generateCombinations(currentSchedule, courseIndex + 1, newCredits);
             currentSchedule.pop();
 
-            if (reachedLimit()) return;
+            if (stopped) return;
         }
 
         // Skipping a course is only legal when partial schedules are allowed
@@ -1159,27 +1260,14 @@ function generateAllSchedulesComprehensive() {
         }
     }
 
-    // Start with mandatory courses (returns one empty schedule if there are none)
     const mandatorySchedules = generateMandatoryCombinations(mandatoryOptions, maxCredits);
-
     if (mandatorySchedules.length === 0) {
-        lastGenerationIssue = t('لا يمكن الجمع بين المواد الإجبارية المختارة بدون تعارض');
-        console.log(lastGenerationIssue);
-        return [];
+        return report(t('هذي المواد الإجبارية تتعارض مع بعض: {list}', {list: names(mandatoryOptions)}));
     }
 
-    // Generate all combinations starting from each mandatory schedule
     for (const mandatorySchedule of mandatorySchedules) {
         generateCombinations([...mandatorySchedule.units], 0, mandatorySchedule.totalCredits);
-
-        if (reachedLimit()) break;
-    }
-
-    const endTime = performance.now();
-    console.log(`Generated ${allSchedules.length} unique schedules in ${(endTime - startTime).toFixed(2)}ms`);
-
-    if (allSchedules.length === 0 && !allowPartialSchedules) {
-        lastGenerationIssue = t('لا يوجد جدول يضم كل المواد المختارة ضمن نطاق الساعات. جرّب تفعيل "السماح بالجداول الجزئية"');
+        if (stopped) break;
     }
 
     return allSchedules;
@@ -1226,28 +1314,94 @@ function generateMandatoryCombinations(mandatoryOptions, maxCredits) {
 // Functions for rendering generated schedules
 // ===============================================
 
-// Ordering of the results list. Each mode falls back to the other metrics so
-// ties are broken sensibly instead of arbitrarily.
+// Ordering of the results. Fuller schedules always come first, then lunch days
+// if the student asked for them, then their own priorities in order. Times and
+// breaks compare in half-hour steps, so ten minutes does not outweigh the next
+// priority.
+const half = minutes => Math.round(minutes / 30);
 const SORT_COMPARATORS = {
-    score: (a, b) =>
-        b.score - a.score ||
-        a.daysUsed - b.daysUsed ||
-        a.totalGapMinutes - b.totalGapMinutes,
-
-    days: (a, b) =>
-        a.daysUsed - b.daysUsed ||
-        a.totalGapMinutes - b.totalGapMinutes ||
-        b.score - a.score,
-
-    gaps: (a, b) =>
-        a.totalGapMinutes - b.totalGapMinutes ||
-        a.daysUsed - b.daysUsed ||
-        b.score - a.score
+    days: (a, b) => a.daysUsed - b.daysUsed,
+    gaps: (a, b) => half(a.totalGapMinutes) - half(b.totalGapMinutes),
+    early: (a, b) => half(a.avgEnd) - half(b.avgEnd),
+    late: (a, b) => half(b.avgStart) - half(a.avgStart),
+    doctors: (a, b) => preferredCount(b) - preferredCount(a),
+    hours: (a, b) => b.totalCredits - a.totalCredits
 };
 
-function sortSchedules(schedules, mode) {
-    const comparator = SORT_COMPARATORS[mode] || SORT_COMPARATORS.score;
-    return [...schedules].sort(comparator);
+function preferredCount(schedule) {
+    return schedule.units.filter(unitHasPreferredInstructor).length;
+}
+
+function sortSchedules(schedules) {
+    const preferLunch = DOM.lunchMode.value === 'some';
+    return [...schedules].sort((a, b) => {
+        let order = b.units.length - a.units.length;
+        if (!order && preferLunch) order = (a.daysUsed - a.lunchDays) - (b.daysUsed - b.lunchDays);
+        for (const key of sortPriority) {
+            if (order) break;
+            order = SORT_COMPARATORS[key](a, b);
+        }
+        return order || b.score - a.score || a.daysUsed - b.daysUsed || a.totalGapMinutes - b.totalGapMinutes;
+    });
+}
+
+// How many of the sorted schedules the student asked to see
+function shownCount() {
+    const max = parseInt(DOM.maxResults.value);
+    return max > 0 ? Math.min(max, lastSchedules.length) : lastSchedules.length;
+}
+
+// When nothing came out: loosen one condition at a time and offer the ones
+// that would give a schedule.
+function findWaysOut() {
+    const base = readSettings();
+    const ways = [];
+    const tryIt = (label, patch, apply) => {
+        if (generateAllSchedulesComprehensive({ ...base, ...patch }, true).length > 0) ways.push({ label, apply });
+    };
+    const check = input => () => { input.checked = true; };
+
+    if (base.lunchMode === 'all') {
+        tryIt(t('خل بريك الغداء مو إلزامي'), { lunchMode: 'some' },
+            () => { DOM.lunchMode.value = 'some'; renderLunch(); });
+    }
+    if (!base.includeClosedSections) {
+        tryIt(t('إظهار الشعب المقفلة'), { includeClosedSections: true }, check(DOM.includeClosedSections));
+    }
+    if (!base.allowPartialSchedules) {
+        tryIt(t('إظهار جداول ما فيها كل موادي'), { allowPartialSchedules: true }, check(DOM.allowPartialSchedules));
+    }
+    if (base.strictInstructors) {
+        tryIt(t('إظهار شعب باقي الدكاترة'), { strictInstructors: false },
+            () => { DOM.strictInstructors.checked = false; });
+    }
+    const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+    DOM.dayCheckboxes.forEach((box, i) => {
+        if (box.checked) return;
+        tryIt(t('أضف يوم {day} لأيام دوامك', {day: t(dayNames[i])}),
+            { selectedDays: [...base.selectedDays, i + 1] }, check(box));
+    });
+    if (base.minCredits > 1) {
+        tryIt(t('قلل أقل عدد ساعات (الحين {n})', {n: base.minCredits}), { minCredits: 1 },
+            () => { DOM.minCredits.value = 1; });
+    }
+    if (base.maxCredits < 30) {
+        tryIt(t('اقبل أكثر ساعات من {n}', {n: base.maxCredits}), { maxCredits: 30 },
+            () => { DOM.maxCredits.value = 30; });
+    }
+    base.mandatory.forEach(code => {
+        const units = courseUnits[code];
+        if (!units || !units.length) return;
+        const name = (units[0].theoretical || units[0].practical).name;
+        const mandatory = new Set(base.mandatory);
+        mandatory.delete(code);
+        tryIt(t('خل مادة «{name}» مو إجبارية', {name}), { mandatory }, () => {
+            mandatoryCourses.delete(code);
+            syncSelectionInputs();
+        });
+    });
+
+    return ways;
 }
 
 function displayResults(schedules) {
@@ -1265,10 +1419,33 @@ function displayResults(schedules) {
                     <line x1="12" y1="8" x2="12" y2="12"></line>
                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
                 </svg>
-                <h2>${t('لا توجد جداول متاحة')}</h2>
-                <p>${lastGenerationIssue || t('جرب تعديل خياراتك أو تضمين الشعب المغلقة')}</p>
+                <h2>${t('ما لقينا جدول')}</h2>
+                ${lastGenerationIssue ? `<p>${lastGenerationIssue}</p>` : ''}
+                <div class="why"></div>
             </div>
         `;
+
+        const box = DOM.schedulesGrid.querySelector('.why');
+        const ways = findWaysOut();
+        const lead = document.createElement('span');
+        lead.textContent = t(ways.length
+            ? 'جرب واحد من هذي:'
+            : 'ما تنحل بتغيير خيار واحد. قلل المواد الإجبارية أو زد أيام الدوام.');
+        box.appendChild(lead);
+        ways.forEach(way => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-secondary';
+            button.textContent = way.label;
+            button.addEventListener('click', () => {
+                way.apply();
+                saveChoices();
+                generateSchedules();
+            });
+            box.appendChild(button);
+        });
+
+        DOM.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
     }
 
@@ -1277,16 +1454,19 @@ function displayResults(schedules) {
     // Scroll to results
     DOM.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-    showToast(t('تم توليد {n} جدول بنجاح', {n: schedules.length}), 'success');
+    showToast(t('تم توليد {n} جدول بنجاح', {n: shownCount()}), 'success');
 }
 
 // Sort and render from scratch. Called on generation and whenever the sort
-// mode changes — sorting never re-runs the generator.
+// changes — sorting never re-runs the generator.
 function renderSchedules() {
-    lastSchedules = sortSchedules(lastSchedules, DOM.sortMode.value);
+    lastSchedules = sortSchedules(lastSchedules);
 
     DOM.resultsSection.style.display = 'block';
-    DOM.resultsCount.textContent = t('{n} جدول', {n: lastSchedules.length});
+    const shown = shownCount();
+    DOM.resultsCount.textContent = shown < lastSchedules.length
+        ? t('أفضل {a} من {b} جدول', {a: shown, b: lastSchedules.length})
+        : t('{n} جدول', {n: shown});
     DOM.schedulesGrid.innerHTML = '';
     renderedCount = 0;
 
@@ -1296,7 +1476,8 @@ function renderSchedules() {
 // Render schedules in batches: building a thousand weekly grids at once is
 // what made the page freeze after generation.
 function renderNextBatch() {
-    const nextCount = Math.min(renderedCount + RENDER_BATCH_SIZE, lastSchedules.length);
+    const total = shownCount();
+    const nextCount = Math.min(renderedCount + RENDER_BATCH_SIZE, total);
     const fragment = document.createDocumentFragment();
 
     for (let i = renderedCount; i < nextCount; i++) {
@@ -1306,10 +1487,10 @@ function renderNextBatch() {
     DOM.schedulesGrid.appendChild(fragment);
     renderedCount = nextCount;
 
-    const remaining = lastSchedules.length - renderedCount;
+    const remaining = total - renderedCount;
     DOM.loadMoreContainer.style.display = remaining > 0 ? 'block' : 'none';
     DOM.loadMoreHint.textContent = remaining > 0
-        ? t('معروض {a} من {b} جدول', {a: renderedCount, b: lastSchedules.length})
+        ? t('معروض {a} من {b} جدول', {a: renderedCount, b: total})
         : '';
 }
 
@@ -1325,14 +1506,14 @@ function createScheduleCard(schedule, index) {
     // daysUsed / totalGapMinutes were computed once during generation
     const { units, totalCredits, daysUsed, totalGapMinutes } = schedule;
 
-    let closedSections = 0;
-    units.forEach(unit => {
-        [unit.theoretical, unit.practical].forEach(section => {
-            if (section && section.status !== 'مفتوحة' && !registeredSections.has(section.sectionId)) {
-                closedSections++;
-            }
-        });
-    });
+    const closed = units
+        .flatMap(unit => [unit.theoretical, unit.practical])
+        .filter(section => section && section.status !== 'مفتوحة' && !registeredSections.has(section.sectionId));
+    const closedNote = closed.length === 0 ? '' : `
+        <div class="closed-note">
+            <b>${t(closed.length === 1 ? 'هذي الشعبة مقفلة:' : 'هذي الشعب مقفلة:')}</b>
+            ${closed.map(section => `<span>${section.name} · ${t(section.type)} · ${section.sectionId}</span>`).join('')}
+        </div>`;
 
     const stat = (value, label, extra = '') =>
         `<span class="stat${extra}"><b>${value}</b>${t(label)}</span>`;
@@ -1348,7 +1529,7 @@ function createScheduleCard(schedule, index) {
         stat(totalCredits, 'ساعة'),
         daysUsed > 0 ? stat(daysUsed, 'أيام دوام') : '',
         totalGapMinutes > 0 ? stat(formatDuration(totalGapMinutes), 'بريكات', ' is-accent') : '',
-        closedSections > 0 ? stat(closedSections, closedSections === 1 ? 'شعبة مغلقة' : 'شعب مغلقة', ' is-closed') : '',
+        DOM.lunchMode.value !== 'off' && daysUsed > 0 ? stat(`${schedule.lunchDays}/${daysUsed}`, 'أيام فيها غداء') : '',
         projects
     ].join('');
 
@@ -1379,6 +1560,7 @@ function createScheduleCard(schedule, index) {
         <div class="schedule-table">
             ${createWeeklySchedule(units)}
         </div>
+        ${closedNote}
     `;
 
     card.querySelector('.copy-schedule-btn').addEventListener('click', () => copySchedule(schedule));
@@ -1431,7 +1613,7 @@ async function copySchedule(schedule) {
         ok = document.execCommand('copy');
         box.remove();
     }
-    showToast(t(ok ? 'انتسخ الجدول' : 'ما قدرت أنسخ الجدول'), ok ? 'success' : 'error');
+    showToast(t(ok ? 'تم نسخ الجدول' : 'ما قدرنا ننسخ الجدول'), ok ? 'success' : 'error');
 }
 
 function createWeeklySchedule(units) {
@@ -1501,7 +1683,9 @@ function createWeeklySchedule(units) {
 
             const gapAfter = gaps.find(gap => gap.afterTime === session.endTime);
             if (gapAfter) {
-                grid += `<div class="gap-indicator">${t('بريك {d}', {d: formatDuration(gapAfter.gapMinutes)})}</div>`;
+                grid += isLunchGap(gapAfter)
+                    ? `<div class="gap-indicator is-lunch">${t('بريك {d} (بريك غداء)', {d: formatDuration(gapAfter.gapMinutes)})}</div>`
+                    : `<div class="gap-indicator">${t('بريك {d}', {d: formatDuration(gapAfter.gapMinutes)})}</div>`;
             }
         });
 
