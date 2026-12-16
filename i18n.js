@@ -5,6 +5,43 @@
 
 const EN = {
     // shared
+    'مشاركة': 'Share',
+    'انتسخ رابط الجدول، أرسله لمن تبي': 'Link copied, send it to anyone',
+    'ما قدرنا نسوي رابط للجدول': 'Could not create the link',
+    'جدول انرسل لك': 'A schedule shared with you',
+    'تقدر تحمله كصورة، أو تسوي جدولك أنت.': 'You can save it as an image, or make your own.',
+    'هذا الرابط ما فتح': 'This link did not open',
+    'ممكن انقص منه جزء وهو ينرسل. اطلب من صاحبك يرسله مرة ثانية.': 'Part of it may have been cut off. Ask for it to be sent again.',
+    'تحديث المواد من موقع الجامعة': 'Refresh courses from the university site',
+    'جاري فتح موقع الجامعة...': 'Opening the university site...',
+    'استخدام بدون إضافة': 'Use without the extension',
+    'استخدام الأداة بدون إضافة': 'Using the tool without the extension',
+    'اضغط Ctrl + Shift + B عشان يطلع لك شريط المفضلة في المتصفح.': 'Press Ctrl + Shift + B to show your browser’s bookmarks bar.',
+    'اسحب الزر الأزرق اللي تحت وحطه في شريط المفضلة. تسويها مرة وحدة بس.': 'Drag the blue button below onto the bookmarks bar. You only do this once.',
+    'ادخل موقع الجامعة وافتح «المقررات المطروحة وفق الخطة»، واضغط الزر من المفضلة. يفتح لك منظم الجدول وموادك فيه.': 'Open “Offered courses” on the university site and press the bookmark. Schedule Organizer opens with your courses in it.',
+    'وإذا تبي شعبك المسجلة، افتح «المقررات المسجلة» واضغط نفس الزر.': 'For your registered sections, open “Registered courses” and press the same bookmark.',
+    'سحب موادي': 'Get my courses',
+    'نسخ رابط الزر': 'Copy the bookmark link',
+    'فتح موقع الجامعة': 'Open the university site',
+    'تم النسخ': 'Copied',
+    'انسخ هذا الرابط': 'Copy this link',
+    'أوقات أنا مشغول فيها': 'Times I’m busy',
+    'مثل دوام أو مشوار. ما راح يطلع لك أي جدول فيه محاضرة بهذي الأوقات.': 'Like work or an errand. You won’t get any schedule with a class at these times.',
+    'اليوم': 'Day',
+    'كل الأيام': 'Every day',
+    'من الساعة': 'From',
+    'إلى الساعة': 'To',
+    'إضافة الوقت': 'Add time',
+    'من {a} إلى {b}': '{a} to {b}',
+    'وقت النهاية لازم يكون بعد وقت البداية': 'The end time must be after the start time',
+    'شيل الأوقات اللي أنت مشغول فيها': 'Remove your busy times',
+    'تجي لحالها لما تسحب موادك. وتقدر تضيف أو تحذف منها بنفسك.': 'They fill in when you fetch your courses. You can add or remove any yourself.',
+    'ما عندك شعب مسجلة.': 'You have no registered sections.',
+    'إضافة شعبة': 'Add a section',
+    'اختر المادة': 'Choose a course',
+    'شعبة {n}': 'Section {n}',
+    'إضافة': 'Add',
+    'حذف': 'Remove',
     'مفتوحة غير مسجلة': 'Open, not registered',
     'مغلقة غير مسجلة': 'Closed, not registered',
     'مسجلة': 'Registered',
@@ -269,7 +306,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217e';
+const BUILD = '20261217f';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
@@ -285,7 +322,7 @@ function t(text, vars) {
     // Containers the page scripts fill in themselves (already through t())
     const DYNAMIC = '#resultsCount, #loadMoreHint, #fileName, #fileSize, #toastMessage, #coursesList, ' +
         '#instructorsList, #schedulesGrid, #preferredInstructorsDisplay, #registeredSectionsDisplay, ' +
-        '#scriptCode, #pinLabel, script, .lang-toggle';
+        '#scriptCode, #pinLabel, #registeredList, #registeredCourse, #registeredOptions, #busyList, #busyFrom, #busyTo, #importModal, script, .lang-toggle';
     const textOrigins = new WeakMap();
     const attrOrigins = new WeakMap();
     let titleOrigin = null;
@@ -374,7 +411,7 @@ function t(text, vars) {
                     if (sessionStorage.getItem('sb_updated_to') === data.v) return;
                     sessionStorage.setItem('sb_updated_to', data.v);
                 } catch (e) { return; }
-                location.replace(location.pathname + '?v=' + encodeURIComponent(data.v));
+                location.replace(location.pathname + '?v=' + encodeURIComponent(data.v) + location.hash);
             })
             .catch(() => { /* offline */ });
     }

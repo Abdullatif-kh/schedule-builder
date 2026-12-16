@@ -2087,3 +2087,170 @@ body {
 .session-card.is-practical.is-registered {
     border-color: transparent;
 }
+
+/* أوقات مشغولة + الشعب المسجلة */
+.time-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.btn-add {
+    width: 100%;
+    min-height: 38px;
+}
+
+.tag-list {
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.tag-list:empty {
+    display: none;
+}
+
+#registeredList {
+    margin-top: 0;
+}
+
+.tag-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 6px 6px 6px;
+    padding-inline-start: 12px;
+    border-radius: 13px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.tag-list li small {
+    display: block;
+    color: var(--muted);
+    font-size: 11.5px;
+}
+
+.tag-remove {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 999px;
+    background: var(--surface-hover);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .12s, color .12s;
+}
+
+.tag-remove:hover {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+}
+
+#registeredEmpty[hidden] {
+    display: none;
+}
+
+.section-options {
+    display: grid;
+    gap: 6px;
+    max-height: 230px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-hover) transparent;
+}
+
+.section-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 13px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.5;
+    text-align: start;
+    cursor: pointer;
+    transition: background .12s;
+}
+
+.section-option:hover {
+    background: var(--surface-hover);
+}
+
+.section-option small {
+    display: block;
+    color: var(--muted);
+    font-size: 11.5px;
+}
+
+.section-option b {
+    flex-shrink: 0;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.pin-row {
+    flex-wrap: wrap;
+}
+
+/* نافذة الاستخدام بدون إضافة */
+.import-box {
+    max-width: 560px;
+}
+
+.import-actions {
+    display: grid;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.import-bookmark {
+    cursor: grab;
+}
+
+/* مشاركة الجدول */
+.share-schedule-btn {
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 7px 14px;
+    border-radius: 13px;
+    background: #1c1c25;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.share-schedule-btn:hover {
+    background: var(--primary);
+}
+
+.share-schedule-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.shared-view .controls-panel,
+.shared-view .pin-row,
+.shared-view #generateBtn,
+.shared-view .results-header {
+    display: none;
+}
+
+.shared-view .results-section {
+    margin-top: 0;
+}

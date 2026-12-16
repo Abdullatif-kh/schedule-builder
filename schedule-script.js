@@ -9,7 +9,16 @@
 let coursesData = null;                  // Loaded course data from JSON
 let selectedCourses = new Set();          // User-selected courses
 let mandatoryCourses = new Set();         // Mandatory courses (must be in every schedule)
-let registeredSections = new Set();       // Sections already registered in (kept available, never preferred)
+let registeredSections = new Set();       // Sections the student holds, as sectionKey()
+let busyTimes = [];                       // { day: 0 (every day) or 1-5, from, to } in minutes
+
+// A section is its course code plus its number: numbers can repeat across courses
+function sectionKey(section) {
+    return String(section.code).replace(/\s+/g, ' ').trim() + '#' + String(section.sectionId).trim();
+}
+function isRegistered(section) {
+    return registeredSections.has(sectionKey(section));
+}
 let preferredInstructors = new Set();     // Preferred instructors (normalized names)
 let courseUnits = {};                     // Course units (theoretical + practical combined)
 let instructorIndex = new Map();          // Normalized instructor name -> { display, courses, sectionCount }
@@ -37,8 +46,17 @@ const DOM = {
     hideIdenticalTimes: document.getElementById('hideIdenticalTimes'),
 
     // Registered sections
-    registeredSectionsInput: document.getElementById('registeredSectionsInput'),
-    registeredSectionsDisplay: document.getElementById('registeredSectionsDisplay'),
+    registeredList: document.getElementById('registeredList'),
+    registeredEmpty: document.getElementById('registeredEmpty'),
+    registeredCourse: document.getElementById('registeredCourse'),
+    registeredOptions: document.getElementById('registeredOptions'),
+
+    // Busy times
+    busyDay: document.getElementById('busyDay'),
+    busyFrom: document.getElementById('busyFrom'),
+    busyTo: document.getElementById('busyTo'),
+    busyAdd: document.getElementById('busyAdd'),
+    busyList: document.getElementById('busyList'),
 
     // Preferred instructors
     instructorSearch: document.getElementById('instructorSearch'),
@@ -80,7 +98,40 @@ const DOM = {
 // slightly after DOMContentLoaded.
 const EXTENSION_DATA_TIMEOUT = 2500;
 
+// Courses arriving from the bookmark (see import.js)
+function takeImport() {
+    if (!location.hash.startsWith('#import=')) return;
+    let payload = null;
+    try { payload = JSON.parse(decodeURIComponent(location.hash.slice(8))); } catch (e) { /* not ours */ }
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!payload) return;
+
+    if (payload.kind === 'offered' && payload.data && Array.isArray(payload.data.courses)) {
+        sessionStorage.removeItem('courseData');
+        writePref('courseData', JSON.stringify(payload.data));
+    } else if (payload.kind === 'registered' && Array.isArray(payload.list)) {
+        let data = null;
+        try { data = JSON.parse(sessionStorage.getItem('courseData') || readPref('courseData')); } catch (e) { /* none */ }
+        if (!data) return;
+        data.registered = payload.list;
+        const text = JSON.stringify(data);
+        if (sessionStorage.getItem('courseData')) sessionStorage.setItem('courseData', text);
+        writePref('courseData', text);
+    }
+}
+
 function init() {
+    // A shared schedule opens on its own, with or without course data
+    window.addEventListener('hashchange', () => {
+        if (/^#(s|import)=/.test(location.hash)) location.reload();
+    });
+    if (location.hash.startsWith('#s=')) {
+        showSharedSchedule();
+        return;
+    }
+
+    takeImport();
+
     // This tab's data first, then what was saved from an earlier visit
     const storedData = sessionStorage.getItem('courseData') || readPref('courseData');
 
@@ -126,6 +177,8 @@ function loadCourseData(storedData) {
         setupCourseUnits();
         setupCourseSelection();
         setupInstructorSelection();
+        setupRegisteredPicker();
+        setupBusyTimes();
         setupEventListeners();
         restoreChoices();
         selectForNewData(rawData);
@@ -147,7 +200,7 @@ function loadCourseData(storedData) {
 // Everything the student picked survives a reload or a closed tab.
 // ===============================================
 const CHOICES_KEY = 'sb_choices';
-const SAVED_FIELDS = ['minCredits', 'maxCredits', 'maxResults', 'registeredSectionsInput', 'lunchMode', 'lunchMinutes', 'lateHour'];
+const SAVED_FIELDS = ['minCredits', 'maxCredits', 'maxResults', 'lunchMode', 'lunchMinutes', 'lateHour'];
 
 // What the student sorts by, most important first
 const SORT_KEYS = ['days', 'gaps', 'early', 'late', 'open', 'doctors', 'hours'];
@@ -180,6 +233,8 @@ function saveChoices() {
         mandatory: [...mandatoryCourses],
         instructors: [...preferredInstructors],
         sort: sortPriority,
+        registered: [...registeredSections],
+        busy: busyTimes,
         fields: {},
         checks: {}
     };
@@ -214,9 +269,14 @@ function restoreChoices() {
     renderSortChips();
     renderLunch();
 
+    const known = new Set(coursesData.courses.map(sectionKey));
+    registeredSections = new Set(list(choices.registered).filter(key => known.has(key)));
+    busyTimes = list(choices.busy).filter(b => b && b.day >= 0 && b.day <= 5 && b.from < b.to);
+    renderRegistered();
+    renderBusy();
+
     syncSelectionInputs();
     updatePreferredInstructorsDisplay();
-    updateRegisteredSections();
 }
 
 // Courses of the student's level or below (sent by the extension)
@@ -279,7 +339,8 @@ window.addEventListener('sb:lang', () => {
     setupInstructorSelection();
     syncSelectionInputs();
     filterInstructorList();
-    updateRegisteredSectionsDisplay();
+    setupRegisteredPicker();
+    setupBusyTimes();
     if (DOM.resultsSection.style.display !== 'none') {
         if (lastSchedules.length > 0) renderSchedules();
         else DOM.resultsSection.style.display = 'none';
@@ -327,7 +388,18 @@ function decodeCoursesData(rawData) {
     data.courses.forEach(course => {
         if (isProject(course)) course.schedule.sessions = [];
     });
-    return data;
+    return cleanData(data);
+}
+
+// Course data comes from a file or a link and is shown with innerHTML, so it
+// must not be able to carry markup.
+function cleanData(value) {
+    if (typeof value === 'string') return value.replace(/[<>"'`]/g, '');
+    if (Array.isArray(value)) return value.map(cleanData);
+    if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, cleanData(item)]));
+    }
+    return value;
 }
 
 function decodeCourses(rawData) {
@@ -596,8 +668,34 @@ function setupEventListeners() {
     DOM.selectAllBtn.addEventListener('click', selectAllCourses);
     DOM.deselectAllBtn.addEventListener('click', deselectAllCourses);
 
-    // Registered sections input
-    DOM.registeredSectionsInput.addEventListener('input', updateRegisteredSections);
+    DOM.registeredCourse.addEventListener('change', renderRegisteredOptions);
+    DOM.registeredOptions.addEventListener('click', event => {
+        const button = event.target.closest('button[data-key]');
+        if (!button) return;
+        addRegistered(button.dataset.key);
+    });
+    DOM.registeredList.addEventListener('click', event => {
+        const button = event.target.closest('button[data-key]');
+        if (!button) return;
+        registeredSections.delete(button.dataset.key);
+        registeredChanged();
+    });
+
+    DOM.busyAdd.addEventListener('click', addBusyTime);
+    DOM.busyList.addEventListener('click', event => {
+        const button = event.target.closest('button[data-index]');
+        if (!button) return;
+        busyTimes.splice(Number(button.dataset.index), 1);
+        renderBusy();
+        saveChoices();
+    });
+
+    // With the extension installed, bridge.js takes this click
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+        if (document.documentElement.dataset.iuExtension) showToast(t('جاري فتح موقع الجامعة...'), 'info');
+        else openImportHelp();
+    });
+    window.addEventListener('sb:extension-gone', () => openImportHelp());
 
     // Instructor search
     DOM.instructorSearch.addEventListener('input', filterInstructorList);
@@ -697,59 +795,142 @@ function deselectAllCourses() {
 // REGISTERED SECTIONS MANAGEMENT
 // ===============================================
 
-// The extension can scrape the student's own registered sections from the
-// portal. When it has, fill the field in instead of making them type it.
+// Registered sections come with the data when the extension or the bookmark
+// read them. They are applied once per new read, so anything the student adds
+// or removes afterwards stays.
 function applyScrapedRegisteredSections(rawData) {
-    const scraped = rawData && rawData.registeredSections;
-    if (!Array.isArray(scraped) || scraped.length === 0) return;
-    if (isPinned() && DOM.registeredSectionsInput.value.trim()) return;
+    let scraped = rawData && rawData.registered;
+    if (!Array.isArray(scraped)) {
+        scraped = ((rawData && rawData.registeredSections) || []).map(id => ({ sectionId: id }));
+    }
+    if (scraped.length === 0) return;
 
-    DOM.registeredSectionsInput.value = scraped.join(', ');
-    updateRegisteredSections();
+    const stamp = JSON.stringify([rawData.generatedAt || '', scraped]);
+    if (readPref('sb_registered_stamp') === stamp) return;
+    writePref('sb_registered_stamp', stamp);
+    if (isPinned() && registeredSections.size > 0) return;
 
-    showToast(t('تم جلب {n} شعبة مسجلة تلقائياً', {n: scraped.length}), 'info');
+    const found = new Set();
+    scraped.forEach(item => {
+        const sameNumber = coursesData.courses.filter(section => String(section.sectionId) === String(item.sectionId));
+        let match = item.code && sameNumber.find(section => sectionKey(section) === sectionKey(item));
+        // Without a course code, a number only counts if one section has it
+        if (!match && !item.code && sameNumber.length === 1) match = sameNumber[0];
+        if (match) found.add(sectionKey(match));
+    });
+
+    registeredSections = found;
+    renderRegistered();
+    saveChoices();
+    if (found.size > 0) showToast(t('تم جلب {n} شعبة مسجلة تلقائياً', {n: found.size}), 'info');
 }
 
-function updateRegisteredSections() {
-    const input = DOM.registeredSectionsInput.value;
-    const sections = input.split(',').map(s => s.trim()).filter(s => s);
-    
-    registeredSections.clear();
-    sections.forEach(s => registeredSections.add(s));
-    
-    updateRegisteredSectionsDisplay();
+const REMOVE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+function describeSection(section) {
+    const times = section.schedule.sessions
+        .map(x => `${t(['', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'][x.day] || '')} ${convertTo12Hour(x.startTime)}`)
+        .join('، ');
+    const name = normalizeInstructor(section.instructor);
+    return [times, name ? t('د. {name}', {name}) : ''].filter(Boolean).join(' · ');
 }
 
-function updateRegisteredSectionsDisplay() {
-    const display = DOM.registeredSectionsDisplay;
-    
-    if (registeredSections.size === 0) {
-        display.innerHTML = '';
+function setupRegisteredPicker() {
+    const current = DOM.registeredCourse.value;
+    const seen = new Map();
+    coursesData.courses.forEach(section => {
+        if (!seen.has(section.code)) seen.set(section.code, section.name);
+    });
+    DOM.registeredCourse.innerHTML = `<option value="">${t('اختر المادة')}</option>` +
+        Array.from(seen, ([code, name]) => `<option value="${code}">${name} (${code})</option>`).join('');
+    if (seen.has(current)) DOM.registeredCourse.value = current;
+    renderRegistered();
+}
+
+function renderRegistered() {
+    const chosen = coursesData.courses.filter(isRegistered);
+    DOM.registeredEmpty.hidden = chosen.length > 0;
+    DOM.registeredList.innerHTML = chosen.map(section => `
+        <li>
+            <span>${section.name}<small>${t(section.type)} · ${t('شعبة {n}', {n: section.sectionId})}</small></span>
+            <button type="button" class="tag-remove" data-key="${sectionKey(section)}" aria-label="${t('حذف')}" title="${t('حذف')}">${REMOVE_ICON}</button>
+        </li>`).join('');
+    renderRegisteredOptions();
+}
+
+function renderRegisteredOptions() {
+    const code = DOM.registeredCourse.value;
+    const sections = coursesData.courses.filter(section => section.code === code && !isRegistered(section));
+    DOM.registeredOptions.innerHTML = sections.map(section => `
+        <button type="button" class="section-option" data-key="${sectionKey(section)}">
+            <span>${t('شعبة {n}', {n: section.sectionId})} · ${t(section.type)}<small>${describeSection(section)}</small></span>
+            <b>${t('إضافة')}</b>
+        </button>`).join('');
+}
+
+function addRegistered(key) {
+    registeredSections.add(key);
+    // A theory section brings the lab that is tied to it
+    Object.values(courseUnits).forEach(units => {
+        units.forEach(unit => {
+            if (unit.theoretical && unit.practical && sectionKey(unit.theoretical) === key) {
+                registeredSections.add(sectionKey(unit.practical));
+            }
+        });
+    });
+    registeredChanged();
+}
+
+function registeredChanged() {
+    renderRegistered();
+    saveChoices();
+    // Borders and ranking depend on it
+    if (lastSchedules.length > 0 && DOM.resultsSection.style.display !== 'none') renderSchedules();
+}
+
+// ===============================================
+// BUSY TIMES
+// ===============================================
+function clockLabel(minutes) {
+    return convertTo12Hour(String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0'));
+}
+
+function setupBusyTimes() {
+    const options = [];
+    for (let m = 7 * 60; m <= 22 * 60; m += 30) options.push(`<option value="${m}">${clockLabel(m)}</option>`);
+    const from = DOM.busyFrom.value || String(13 * 60);
+    const to = DOM.busyTo.value || String(15 * 60);
+    DOM.busyFrom.innerHTML = DOM.busyTo.innerHTML = options.join('');
+    DOM.busyFrom.value = from;
+    DOM.busyTo.value = to;
+    renderBusy();
+}
+
+function renderBusy() {
+    const days = ['كل الأيام', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+    DOM.busyList.innerHTML = busyTimes.map((busy, index) => `
+        <li>
+            <span>${t(days[busy.day])}<small>${t('من {a} إلى {b}', {a: clockLabel(busy.from), b: clockLabel(busy.to)})}</small></span>
+            <button type="button" class="tag-remove" data-index="${index}" aria-label="${t('حذف')}" title="${t('حذف')}">${REMOVE_ICON}</button>
+        </li>`).join('');
+}
+
+function addBusyTime() {
+    const busy = { day: Number(DOM.busyDay.value), from: Number(DOM.busyFrom.value), to: Number(DOM.busyTo.value) };
+    if (busy.from >= busy.to) {
+        showToast(t('وقت النهاية لازم يكون بعد وقت البداية'), 'error');
         return;
     }
-    
-    const validSections = [];
-    const invalidSections = [];
-    
-    // Validate registered sections
-    registeredSections.forEach(sectionId => {
-        const section = coursesData.courses.find(c => c.sectionId === sectionId);
-        if (section) {
-            validSections.push(section);
-        } else {
-            invalidSections.push(sectionId);
-        }
-    });
-    
-    let html = '<div class="picked">';
-    validSections.forEach(section => {
-        html += `<span class="picked-chip">${section.code} - ${section.sectionId}</span>`;
-    });
-    if (invalidSections.length > 0) {
-        html += `<span class="picked-missing">${t('شعب غير موجودة: {list}', {list: invalidSections.join(', ')})}</span>`;
-    }
-    html += '</div>';
-    display.innerHTML = html;
+    if (busyTimes.some(b => b.day === busy.day && b.from === busy.from && b.to === busy.to)) return;
+    busyTimes.push(busy);
+    renderBusy();
+    saveChoices();
+}
+
+function unitHitsBusyTime(unit, busy) {
+    return getUnitSessions(unit).some(session => busy.some(b =>
+        (b.day === 0 || b.day === session.day) &&
+        timeToMinutes(session.startTime) < b.to && b.from < timeToMinutes(session.endTime)));
 }
 
 // ===============================================
@@ -881,7 +1062,7 @@ function isValidSchedule(units, selectedDays = getSelectedDays()) {
 // Can the student actually take this section? Open sections, plus any section
 // already registered in — a closed section you already hold is still yours.
 function isSectionAvailable(section) {
-    return section.status === 'مفتوحة' || registeredSections.has(section.sectionId);
+    return section.status === 'مفتوحة' || isRegistered(section);
 }
 
 // Calculate score for a schedule (higher is better).
@@ -1094,7 +1275,8 @@ function readSettings() {
         mandatory: new Set(mandatoryCourses),
         lunchMode: DOM.lunchMode.value,
         lunchMinutes: parseInt(DOM.lunchMinutes.value) || 30,
-        splitLab: DOM.splitLab.checked
+        splitLab: DOM.splitLab.checked,
+        busy: busyTimes.slice()
     };
 }
 
@@ -1209,7 +1391,8 @@ function generateAllSchedulesComprehensive(settings = readSettings(), probe = fa
             if (seen.has(signature)) return false;
             seen.add(signature);
             // A theory section and a lab that overlap can never be taken together
-            return unitFitsSelectedDays(unit, selectedDays) && isValidSchedule([unit], selectedDays);
+            return unitFitsSelectedDays(unit, selectedDays) && isValidSchedule([unit], selectedDays) &&
+                !unitHitsBusyTime(unit, settings.busy || []);
         });
 
         // Registered sections stay in the pool even when closed
@@ -1424,7 +1607,7 @@ function scheduleCost(s) {
         let closed = false, registered = false;
         for (const section of [unit.theoretical, unit.practical]) {
             if (!section) continue;
-            if (registeredSections.has(section.sectionId)) registered = true;
+            if (isRegistered(section)) registered = true;
             else if (section.status !== 'مفتوحة') closed = true;
         }
         if (closed) cost += COST.closedCourse;
@@ -1509,6 +1692,10 @@ function findWaysOut() {
     if (!base.allowPartialSchedules) {
         tryIt(t('طفي «جداول فيها كل المواد المحددة فقط»'), { allowPartialSchedules: true },
             () => { DOM.onlyFullSchedules.checked = false; });
+    }
+    if (base.busy.length > 0) {
+        tryIt(t('شيل الأوقات اللي أنت مشغول فيها'), { busy: [] },
+            () => { busyTimes = []; renderBusy(); });
     }
     if (base.strictInstructors) {
         tryIt(t('إظهار شعب باقي الدكاترة'), { strictInstructors: false },
@@ -1652,7 +1839,7 @@ function createScheduleCard(schedule, index) {
 
     const closed = units
         .flatMap(unit => [unit.theoretical, unit.practical])
-        .filter(section => section && section.status !== 'مفتوحة' && !registeredSections.has(section.sectionId));
+        .filter(section => section && section.status !== 'مفتوحة' && !isRegistered(section));
     const closedNote = closed.length === 0 ? '' : `
         <div class="closed-note">
             <b>${t(closed.length === 1 ? 'هذي الشعبة مقفلة:' : 'هذي الشعب مقفلة:')}</b>
@@ -1686,6 +1873,13 @@ function createScheduleCard(schedule, index) {
                 <div class="schedule-stats">${stats}</div>
             </div>
             <div class="schedule-actions">
+            <button type="button" class="btn share-schedule-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path>
+                    <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path>
+                </svg>
+                ${t('مشاركة')}
+            </button>
             <button type="button" class="btn copy-schedule-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="9" y="9" width="13" height="13" rx="3"></rect>
@@ -1711,6 +1905,7 @@ function createScheduleCard(schedule, index) {
     `;
 
     card.querySelector('.copy-schedule-btn').addEventListener('click', () => copySchedule(schedule));
+    card.querySelector('.share-schedule-btn').addEventListener('click', () => shareSchedule(schedule));
 
     return card;
 }
@@ -1736,7 +1931,7 @@ function scheduleToJson(schedule) {
             section: String(main.sectionId),
             lab: lab ? String(lab.sectionId) : '',
             credits: unit.totalCredits,
-            registered: registeredSections.has(main.sectionId),
+            registered: isRegistered(main),
             split_lab: !!unit.split,
             meetings
         };
@@ -1762,6 +1957,100 @@ async function copySchedule(schedule) {
         box.remove();
     }
     showToast(t(ok ? 'تم نسخ الجدول' : 'ما قدرنا ننسخ الجدول'), ok ? 'success' : 'error');
+}
+
+// ===============================================
+// SHARING
+// The whole schedule is compressed into the link, after the #. Nothing is
+// uploaded, so it works on a static host like GitHub Pages.
+// ===============================================
+function packSchedule(schedule) {
+    const section = x => x ? [x.code, x.name, x.sectionId, x.type, x.creditHours, x.status, x.instructor,
+        x.schedule.sessions.map(m => [m.day, m.startTime, m.endTime, m.room || ''])] : 0;
+    return schedule.units.map(unit => [unit.totalCredits, section(unit.theoretical), section(unit.practical)]);
+}
+
+function unpackSchedule(packed) {
+    const section = x => Array.isArray(x) ? {
+        code: String(x[0]), name: String(x[1]), sectionId: String(x[2]), type: String(x[3]),
+        creditHours: String(x[4]), status: String(x[5]), instructor: String(x[6]),
+        schedule: { sessions: (x[7] || []).map(m => {
+            if (!/^\d{1,2}:\d{2}$/.test(m[1]) || !/^\d{1,2}:\d{2}$/.test(m[2])) throw new Error('bad time');
+            return { day: Number(m[0]), startTime: m[1], endTime: m[2], room: String(m[3]) };
+        }) }
+    } : null;
+
+    const units = cleanData(packed).map(item => {
+        const unit = { totalCredits: Number(item[0]) || 0 };
+        const theoretical = section(item[1]), practical = section(item[2]);
+        if (theoretical) unit.theoretical = theoretical;
+        if (practical) unit.practical = practical;
+        if (!theoretical && !practical) throw new Error('empty unit');
+        return unit;
+    });
+    if (units.length === 0 || units.length > 20) throw new Error('bad size');
+
+    return {
+        units,
+        totalCredits: units.reduce((n, unit) => n + unit.totalCredits, 0),
+        score: 0,
+        ...measureWeek(units, 30)
+    };
+}
+
+async function pipeBytes(bytes, stream) {
+    const piped = new Blob([bytes]).stream().pipeThrough(stream);
+    return new Uint8Array(await new Response(piped).arrayBuffer());
+}
+
+async function shareLink(schedule) {
+    const json = new TextEncoder().encode(JSON.stringify(packSchedule(schedule)));
+    const bytes = await pipeBytes(json, new CompressionStream('deflate-raw'));
+    let binary = '';
+    bytes.forEach(b => { binary += String.fromCharCode(b); });
+    const code = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return location.origin + location.pathname + '#s=' + code;
+}
+
+async function readSharedSchedule(code) {
+    const binary = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
+    const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+    const json = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
+    return unpackSchedule(JSON.parse(new TextDecoder().decode(json)));
+}
+
+async function shareSchedule(schedule) {
+    try {
+        const link = await shareLink(schedule);
+        await navigator.clipboard.writeText(link);
+        showToast(t('انتسخ رابط الجدول، أرسله لمن تبي'), 'success');
+    } catch (error) {
+        console.error(error);
+        showToast(t('ما قدرنا نسوي رابط للجدول'), 'error');
+    }
+}
+
+async function showSharedSchedule() {
+    document.body.classList.add('shared-view');
+    let schedule = null;
+    try {
+        schedule = await readSharedSchedule(location.hash.slice(3));
+    } catch (error) {
+        console.error(error);
+    }
+
+    DOM.resultsSection.style.display = 'block';
+    DOM.loadMoreContainer.style.display = 'none';
+    const draw = () => {
+        document.querySelector('.page-head h1').textContent = t(schedule ? 'جدول انرسل لك' : 'هذا الرابط ما فتح');
+        document.querySelector('.page-head p').textContent = t(schedule
+            ? 'تقدر تحمله كصورة، أو تسوي جدولك أنت.'
+            : 'ممكن انقص منه جزء وهو ينرسل. اطلب من صاحبك يرسله مرة ثانية.');
+        DOM.schedulesGrid.innerHTML = '';
+        if (schedule) DOM.schedulesGrid.appendChild(createScheduleCard(schedule, 1));
+    };
+    draw();
+    window.addEventListener('sb:lang', draw);
 }
 
 function createWeeklySchedule(units) {
@@ -1802,7 +2091,7 @@ function createWeeklySchedule(units) {
         sessions.forEach(session => {
             const section = session.section;
             let status = ' is-open', statusLabel = t('مفتوحة غير مسجلة');
-            if (registeredSections.has(section.sectionId)) {
+            if (isRegistered(section)) {
                 status = ' is-registered';
                 statusLabel = t('مسجلة');
             } else if (section.status !== 'مفتوحة') {
