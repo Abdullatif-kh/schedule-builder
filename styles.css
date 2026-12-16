@@ -3056,3 +3056,27 @@ body {
     border-top: 1px solid var(--line);
     margin: 32px 0;
 }
+
+/* جدول مشارك: نظري وعملي فقط، بلا حالة الشعب */
+.shared-view .legend hr,
+.shared-view .legend hr ~ span {
+    display: none;
+}
+
+.shared-view .session-card {
+    border-color: var(--card-border);
+}
+
+.shared-view .session-card.is-practical {
+    border-color: transparent;
+}
+
+/* نسخة التصوير: تخطيط الكمبيوتر مهما كان الجهاز */
+.schedule-card.is-export .weekly-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+}
+
+.schedule-card.is-export .schedule-table {
+    overflow: visible;
+}

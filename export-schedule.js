@@ -42,17 +42,19 @@ async function exportScheduleToPNG(scheduleCard, scheduleNumber) {
         // Load html2canvas (cached after first use)
         const html2canvas = await loadHtml2Canvas();
 
-        // Clone the schedule card to avoid modifying the original
+        // A copy of the card at its full size, off screen
         const clone = scheduleCard.cloneNode(true);
         clone.style.position = 'absolute';
-        clone.style.left = '-9999px';
+        clone.style.left = '-99999px';
         clone.style.top = '0';
-        // Full table width, even when it scrolls sideways on a small screen
-        const grid = scheduleCard.querySelector('.weekly-grid');
-        clone.style.width = Math.max(scheduleCard.offsetWidth, grid.scrollWidth + 18) + 'px';
-        document.body.appendChild(clone);
-
-        // The buttons do not belong in the image
+        // Cards skip rendering while off screen (content-visibility); left on,
+        // the copy would be measured at a placeholder height and come out cut.
+        clone.style.contentVisibility = 'visible';
+        clone.style.containIntrinsicSize = 'none';
+        // Always the desktop layout, so a phone gets the whole week in one image
+        clone.style.width = '1220px';
+        clone.style.maxWidth = 'none';
+        clone.classList.add('is-export');
         clone.querySelector('.schedule-actions')?.remove();
         const legend = document.querySelector('.legend');
         if (legend) {
@@ -60,51 +62,43 @@ async function exportScheduleToPNG(scheduleCard, scheduleNumber) {
             copy.style.padding = '12px 6px 4px';
             clone.appendChild(copy);
         }
+        document.body.appendChild(clone);
 
-        // Configure html2canvas options - OPTIMIZED FOR SPEED
-        const canvas = await html2canvas(clone, {
-            scale: 1.3, // Reduced from 1.5 - 35% faster
-            useCORS: true,
-            allowTaint: true,
-            backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
-            logging: false,
-            width: clone.offsetWidth,
-            height: clone.offsetHeight,
-            windowWidth: clone.offsetWidth,
-            windowHeight: clone.offsetHeight,
-            imageTimeout: 0,
-            removeContainer: true,
-            foreignObjectRendering: false, // Faster rendering
-            letterRendering: false, // Skip letter spacing
-            ignoreElements: (element) => {
-                // Skip hidden elements for speed
-                return element.style.display === 'none';
-            }
-        });
+        const width = clone.offsetWidth;
+        const height = clone.scrollHeight;
+        // Three times the size for a sharp image, within what canvases allow
+        const scale = Math.min(3, Math.sqrt(15000000 / (width * height)));
 
-        // Remove clone
-        document.body.removeChild(clone);
+        let canvas;
+        try {
+            canvas = await html2canvas(clone, {
+                scale,
+                useCORS: true,
+                backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
+                logging: false,
+                width,
+                height,
+                windowWidth: 1280,
+                windowHeight: height
+            });
+        } finally {
+            clone.remove();
+        }
 
-        // Convert canvas to JPEG (fast and small file size)
-        canvas.toBlob((blob) => {
-            // Create download link
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
-            link.download = `schedule-${scheduleNumber}-${timestamp}.jpg`;
-            link.href = url;
-            link.click();
+        // PNG: text stays crisp, which JPEG does not do
+        const blob = await new Promise((resolve, reject) =>
+            canvas.toBlob(result => (result ? resolve(result) : reject(new Error('empty image'))), 'image/png'));
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+        link.download = `schedule-${scheduleNumber}-${timestamp}.png`;
+        link.href = url;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-            // Cleanup after download
-            setTimeout(() => URL.revokeObjectURL(url), 100);
-
-            // Show success message
-            showToast(t('تم تنزيل الجدول بنجاح!'), 'success');
-
-            // Restore button
-            exportBtn.innerHTML = originalText;
-            exportBtn.disabled = false;
-        }, 'image/jpeg', 0.92); // JPEG quality 92% - fast and high quality
+        showToast(t('تم تنزيل الجدول بنجاح!'), 'success');
+        exportBtn.innerHTML = originalText;
+        exportBtn.disabled = false;
 
     } catch (error) {
         console.error('Export error:', error);

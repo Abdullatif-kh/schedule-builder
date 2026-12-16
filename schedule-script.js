@@ -1962,6 +1962,8 @@ function formatDuration(minutes) {
 
 const CAP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg>';
 
+const isSharedView = () => document.body.classList.contains('shared-view');
+
 function createScheduleCard(schedule, index) {
     const card = document.createElement('div');
     card.className = 'schedule-card';
@@ -1976,7 +1978,7 @@ function createScheduleCard(schedule, index) {
     const closed = units
         .flatMap(unit => [unit.theoretical, unit.practical])
         .filter(section => section && section.status !== 'مفتوحة' && !isRegistered(section));
-    const closedNote = closed.length === 0 ? '' : `
+    const closedNote = closed.length === 0 || isSharedView() ? '' : `
         <div class="closed-note">
             <b>${t(closed.length === 1 ? 'هذي الشعبة مقفلة:' : 'هذي الشعب مقفلة:')}</b>
             ${closed.map(section => `<span>${section.name} · ${t(section.type)} · ${section.sectionId}</span>`).join('')}
@@ -2099,7 +2101,8 @@ async function copySchedule(schedule) {
 // uploaded, so it works on a static host like GitHub Pages.
 // ===============================================
 function packSchedule(schedule) {
-    const section = x => x ? [x.code, x.name, x.sectionId, x.type, x.creditHours, x.status, x.instructor,
+    // open/closed is the sender's business and stale by the time it is read: not included
+    const section = x => x ? [x.code, x.name, x.sectionId, x.type, x.creditHours, '', x.instructor,
         x.schedule.sessions.map(m => [m.day, m.startTime, m.endTime, m.room || ''])] : 0;
     return schedule.units.map(unit => [unit.totalCredits, section(unit.theoretical), section(unit.practical)]);
 }
@@ -2225,7 +2228,10 @@ function createWeeklySchedule(units) {
         sessions.forEach(session => {
             const section = session.section;
             let status = ' is-open', statusLabel = t('مفتوحة غير مسجلة');
-            if (isRegistered(section)) {
+            if (isSharedView()) {
+                status = '';
+                statusLabel = '';
+            } else if (isRegistered(section)) {
                 status = ' is-registered';
                 statusLabel = t('مسجلة');
             } else if (section.status !== 'مفتوحة') {
