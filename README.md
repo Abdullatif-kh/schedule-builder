@@ -47,18 +47,7 @@ project/
 ├── landing-script.js               # Landing page logic
 ├── schedule-script.js              # Core scheduling algorithm
 ├── export-schedule.js              # Export functionality
-├── university-courses-scraper.js   # Data extraction tool (single source of truth)
-├── extension/                      # Chrome extension (see extension/README.md)
-│   ├── manifest.json
-│   ├── popup.html / popup.css / popup.js
-│   ├── scraper-core.js             # Generated from university-courses-scraper.js
-│   ├── scraper-runner.js           # Drives the scrape inside the university page
-│   ├── bridge.js                   # Hands the data to this site
-│   ├── background.js               # Badge + opens the site when done
-│   └── icons/
-└── tools/
-    ├── sync-scraper.js             # Regenerates extension/scraper-core.js
-    └── make-icons.js               # Regenerates the extension icons
+└── university-courses-scraper.js   # Data extraction tool (single source of truth)
 ```
 
 The landing page fetches `university-courses-scraper.js` at runtime instead of
@@ -69,7 +58,7 @@ repository. (This means the landing page needs to be served over HTTP — openin
 ## Usage
 
 ### Option A — Chrome Extension (recommended)
-1. Install the unpacked extension from `extension/` (see [extension/README.md](extension/README.md))
+1. Install the [IU Extension](https://github.com/Abdullatif-kh/IU-Extension) (it lives in its own repository)
 2. Open your university's "offered courses" page
 3. Click the extension icon and press "ابدأ السحب"
 4. The extension then drives the tab to the "registered courses" page, reads the
@@ -95,12 +84,7 @@ repository. (This means the landing page needs to be served over HTTP — openin
 # Serve locally (the landing page fetches the scraper over HTTP)
 python3 -m http.server 8000
 
-# After editing university-courses-scraper.js, regenerate the extension copy
-node tools/sync-scraper.js
-node tools/sync-scraper.js --check   # verify the two are in sync
-
-# Regenerate extension icons
-node tools/make-icons.js
+# The extension's copy of the scraper is regenerated from the IU-Extension repository
 ```
 
 ## Algorithm
