@@ -835,15 +835,14 @@ function describeSection(section) {
     return [times, name ? t('د. {name}', {name}) : ''].filter(Boolean).join(' · ');
 }
 
+// Sections that can still be added: a student holds one section of each kind
+// (theory, lab) in a course, so once that kind is in the list it is not offered.
+function addableSections() {
+    const taken = new Set(coursesData.courses.filter(isRegistered).map(section => section.code + '|' + section.type));
+    return coursesData.courses.filter(section => !taken.has(section.code + '|' + section.type));
+}
+
 function setupRegisteredPicker() {
-    const current = DOM.registeredCourse.value;
-    const seen = new Map();
-    coursesData.courses.forEach(section => {
-        if (!seen.has(section.code)) seen.set(section.code, section.name);
-    });
-    DOM.registeredCourse.innerHTML = `<option value="">${t('اختر المادة')}</option>` +
-        Array.from(seen, ([code, name]) => `<option value="${code}">${name} (${code})</option>`).join('');
-    if (seen.has(current)) DOM.registeredCourse.value = current;
     renderRegistered();
 }
 
@@ -855,12 +854,23 @@ function renderRegistered() {
             <span>${section.name}<small>${t(section.type)} · ${t('شعبة {n}', {n: section.sectionId})}</small></span>
             <button type="button" class="tag-remove" data-key="${sectionKey(section)}" aria-label="${t('حذف')}" title="${t('حذف')}">${REMOVE_ICON}</button>
         </li>`).join('');
+
+    // Only courses that still have something to add are listed
+    const current = DOM.registeredCourse.value;
+    const open = new Map();
+    addableSections().forEach(section => {
+        if (!open.has(section.code)) open.set(section.code, section.name);
+    });
+    DOM.registeredCourse.innerHTML = `<option value="">${t(open.size ? 'اختر المادة' : 'أضفت كل موادك')}</option>` +
+        Array.from(open, ([code, name]) => `<option value="${code}">${name} (${code})</option>`).join('');
+    DOM.registeredCourse.disabled = open.size === 0;
+    if (open.has(current)) DOM.registeredCourse.value = current;
     renderRegisteredOptions();
 }
 
 function renderRegisteredOptions() {
     const code = DOM.registeredCourse.value;
-    const sections = coursesData.courses.filter(section => section.code === code && !isRegistered(section));
+    const sections = addableSections().filter(section => section.code === code);
     DOM.registeredOptions.innerHTML = sections.map(section => `
         <button type="button" class="section-option" data-key="${sectionKey(section)}">
             <span>${t('شعبة {n}', {n: section.sectionId})} · ${t(section.type)}<small>${describeSection(section)}</small></span>
@@ -873,7 +883,8 @@ function addRegistered(key) {
     // A theory section brings the lab that is tied to it
     Object.values(courseUnits).forEach(units => {
         units.forEach(unit => {
-            if (unit.theoretical && unit.practical && sectionKey(unit.theoretical) === key) {
+            if (unit.theoretical && unit.practical && sectionKey(unit.theoretical) === key &&
+                !units.some(other => other.practical && isRegistered(other.practical))) {
                 registeredSections.add(sectionKey(unit.practical));
             }
         });

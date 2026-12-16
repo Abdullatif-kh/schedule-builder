@@ -2254,3 +2254,31 @@ body {
 .shared-view .results-section {
     margin-top: 0;
 }
+
+.card-split {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 20px 0 18px;
+}
+
+/* القوائم بحجم ثابت، والتصفح داخلها */
+#registeredList,
+#busyList {
+    align-content: start;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-hover) transparent;
+}
+
+#registeredList {
+    max-height: 262px;
+}
+
+#busyList {
+    max-height: 170px;
+}
+
+.section-options {
+    max-height: 196px;
+    align-content: start;
+}

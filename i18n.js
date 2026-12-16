@@ -5,6 +5,7 @@
 
 const EN = {
     // shared
+    'أضفت كل موادك': 'All your courses are added',
     'مشاركة': 'Share',
     'انتسخ رابط الجدول، أرسله لمن تبي': 'Link copied, send it to anyone',
     'ما قدرنا نسوي رابط للجدول': 'Could not create the link',
@@ -306,7 +307,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217f';
+const BUILD = '20261217g';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
