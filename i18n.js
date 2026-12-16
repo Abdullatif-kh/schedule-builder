@@ -5,6 +5,16 @@
 
 const EN = {
     // shared
+    'العودة إلى الرئيسية': 'Back to home',
+    'منظم الجدول': 'Schedule Organizer',
+    'منظم الجدول - الجامعة الإسلامية': 'Schedule Organizer - Islamic University',
+    'أيام وساعات': 'Days and hours',
+    'خيارات الجداول': 'Schedule options',
+    'الدكاترة المفضلين (يزيدون نقاط تقييم الجدول)': 'Preferred instructors (raise a schedule’s score)',
+    'جداول فيها كل المواد المحددة فقط': 'Only schedules with all selected courses',
+    'إذا شغلته، ما يطلع لك إلا الجداول اللي فيها كل المواد اللي حددتها. وإذا طفيته، تطلع لك بعد جداول ناقصة مادة أو أكثر.': 'When on, you only get schedules that include every course you selected. When off, you also get schedules missing one or more.',
+    'إذا فيه شعبتين لنفس المادة، بنفس الوقت ونفس الدكتور وثنتينهم مفتوحة، يطلع لك جدول واحد بدل جدولين. إذا اختلف الدكتور أو كانت وحدة مقفلة، يطلع لك الجدولين.': 'If two sections of a course have the same time and instructor and both are open, you get one schedule instead of two. If the instructor differs or one is closed, you get both.',
+    'طفي «جداول فيها كل المواد المحددة فقط»': 'Turn off “Only schedules with all selected courses”',
     'فصل شعبة النظري عن شعبة العملي': 'Allow theory and lab from different sections',
     'حالة خاصة.': 'Special case.',
     'عادةً العملي مربوط بشعبة النظري. في بعض الكليات والتخصصات تقدر تسجل النظري من شعبة والعملي من شعبة ثانية، وممكن تحتاج صلاحية خاصة. لا تفعل هذا الخيار إلا إذا كنت تقدر تغير شعبة العملي.': 'A lab is normally tied to its theory section. In some colleges and majors you can take theory from one section and the lab from another, and it may need special permission. Only turn this on if you can change your lab section.',
@@ -250,7 +260,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217a';
+const BUILD = '20261217b';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
