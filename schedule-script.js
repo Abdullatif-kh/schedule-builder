@@ -61,6 +61,8 @@ const DOM = {
     sortChips: document.getElementById('sortChips'),
     lunchMode: document.getElementById('lunchMode'),
     lunchMinutes: document.getElementById('lunchMinutes'),
+    lateHour: document.getElementById('lateHour'),
+    splitLab: document.getElementById('splitLab'),
     loadMoreContainer: document.getElementById('loadMoreContainer'),
     loadMoreBtn: document.getElementById('loadMoreBtn'),
     loadMoreHint: document.getElementById('loadMoreHint'),
@@ -145,10 +147,10 @@ function loadCourseData(storedData) {
 // Everything the student picked survives a reload or a closed tab.
 // ===============================================
 const CHOICES_KEY = 'sb_choices';
-const SAVED_FIELDS = ['minCredits', 'maxCredits', 'maxResults', 'registeredSectionsInput', 'lunchMode', 'lunchMinutes'];
+const SAVED_FIELDS = ['minCredits', 'maxCredits', 'maxResults', 'registeredSectionsInput', 'lunchMode', 'lunchMinutes', 'lateHour'];
 
 // What the student sorts by, most important first
-const SORT_KEYS = ['days', 'gaps', 'early', 'late', 'doctors', 'hours'];
+const SORT_KEYS = ['days', 'gaps', 'early', 'late', 'open', 'doctors', 'hours'];
 let sortPriority = [];
 
 function renderSortChips() {
@@ -157,6 +159,7 @@ function renderSortChips() {
         button.setAttribute('aria-pressed', String(place >= 0));
         button.querySelector('i').textContent = place >= 0 ? place + 1 : '';
     });
+    document.getElementById('lateRow').hidden = !sortPriority.includes('late');
 }
 
 function renderLunch() {
@@ -168,7 +171,7 @@ function renderLunch() {
 
 renderSortChips();
 renderLunch();
-const SAVED_CHECKS = ['includeClosedSections', 'allowPartialSchedules', 'hideIdenticalTimes', 'strictInstructors',
+const SAVED_CHECKS = ['includeClosedSections', 'allowPartialSchedules', 'hideIdenticalTimes', 'strictInstructors', 'splitLab',
     'day_1', 'day_2', 'day_3', 'day_4', 'day_5'];
 
 function saveChoices() {
@@ -573,7 +576,7 @@ function setupCourseSelection() {
                 </div>
                 <label class="course-mandatory">
                     <input type="checkbox" id="mandatory_${code}" value="${code}">
-                    ${t('مادة إجبارية (لازم تكون في كل جدول)')}
+                    ${t('مادة صفرية (لازم تكون في كل جدول)')}
                 </label>
             `;
 
@@ -611,6 +614,11 @@ function setupEventListeners() {
             ? sortPriority.filter(k => k !== key)
             : [...sortPriority, key];
         renderSortChips();
+        saveChoices();
+        if (lastSchedules.length > 0) renderSchedules();
+    });
+
+    DOM.lateHour.addEventListener('change', () => {
         saveChoices();
         if (lastSchedules.length > 0) renderSchedules();
     });
@@ -994,7 +1002,7 @@ function generateSchedules() {
         });
         
         if (missingMandatory.length > 0) {
-            showToast(t('هناك مواد إجبارية غير محددة: {list}', {list: missingMandatory.join(', ')}), 'error');
+            showToast(t('هناك مواد صفرية غير محددة: {list}', {list: missingMandatory.join(', ')}), 'error');
             return;
         }
     }
@@ -1027,8 +1035,8 @@ function scheduleSignature(units) {
     const ids = [];
 
     units.forEach(unit => {
-        if (unit.theoretical) ids.push(`T${unit.theoretical.sectionId}`);
-        if (unit.practical) ids.push(`P${unit.practical.sectionId}`);
+        if (unit.theoretical) ids.push(`T${unit.theoretical.code}#${unit.theoretical.sectionId}`);
+        if (unit.practical) ids.push(`P${unit.practical.code}#${unit.practical.sectionId}`);
     });
 
     return ids.sort().join('|');
@@ -1043,10 +1051,11 @@ function scheduleTimeSignature(units) {
     units.forEach(unit => {
         [unit.theoretical, unit.practical].forEach(section => {
             if (!section || !section.schedule || !section.schedule.sessions) return;
+            const who = `${section.code}|${section.type}|${normalizeInstructor(section.instructor)}|${isSectionAvailable(section)}`;
             // A course with no times still makes the schedule a different one
-            if (section.schedule.sessions.length === 0) slots.push(`${section.code}@none`);
+            if (section.schedule.sessions.length === 0) slots.push(`${who}@none`);
             section.schedule.sessions.forEach(session => {
-                slots.push(`${section.code}@${session.day}:${session.startTime}-${session.endTime}`);
+                slots.push(`${who}@${session.day}:${session.startTime}-${session.endTime}`);
             });
         });
     });
@@ -1056,6 +1065,8 @@ function scheduleTimeSignature(units) {
 
 // Reason the last run produced nothing useful (shown in the empty state)
 let lastGenerationIssue = '';
+// True when there were too many combinations to check them all
+let lastSearchCutShort = false;
 
 // The university restaurant serves lunch from 10:30 to 14:00
 const LUNCH_FROM = 10 * 60 + 30;
@@ -1080,12 +1091,39 @@ function readSettings() {
         selectedDays: getSelectedDays(),
         mandatory: new Set(mandatoryCourses),
         lunchMode: DOM.lunchMode.value,
-        lunchMinutes: parseInt(DOM.lunchMinutes.value) || 30
+        lunchMinutes: parseInt(DOM.lunchMinutes.value) || 30,
+        splitLab: DOM.splitLab.checked
     };
 }
 
-// Days attended, average first and last class, and how many of those days
-// leave a long enough free stretch while the restaurant is open.
+// The ways one course can be taken. Normally a theory section comes with its
+// own lab. With splitting on, any theory section pairs with any lab of the course.
+function unitsFor(courseCode, split) {
+    const units = courseUnits[courseCode] || [];
+    if (!split) return units;
+
+    const paired = units.filter(unit => unit.theoretical && unit.practical);
+    if (paired.length === 0) return units;
+
+    const labs = units.filter(unit => unit.practical).map(unit => unit.practical);
+    const out = units.filter(unit => unit.theoretical && !unit.practical);
+    paired.forEach(unit => {
+        labs.forEach(lab => {
+            out.push({
+                type: 'combined',
+                theoretical: unit.theoretical,
+                practical: lab,
+                totalCredits: unit.totalCredits,
+                split: lab !== unit.practical
+            });
+        });
+    });
+    return out;
+}
+
+// Everything about a week that ranking and display need. Time at university on
+// a day runs from the first class to the last; a break is more than ten minutes
+// between two classes, and the rest of that time counts as attendance.
 function measureWeek(units, lunchMinutes) {
     const days = {};
     units.forEach(unit => {
@@ -1095,25 +1133,42 @@ function measureWeek(units, lunchMinutes) {
     });
 
     const all = Object.values(days);
-    let lunchDays = 0, starts = 0, ends = 0;
+    const starts = [];
+    let lunchDays = 0, ends = 0, span = 0, gapTotal = 0, gapLongest = 0;
     all.forEach(classes => {
         classes.sort((a, b) => a[0] - b[0]);
-        starts += classes[0][0];
-        ends += Math.max(...classes.map(c => c[1]));
-        let free = LUNCH_FROM, longest = 0;
-        classes.forEach(([start, end]) => {
-            longest = Math.max(longest, Math.min(start, LUNCH_TO) - free);
+        const first = classes[0][0];
+        const last = Math.max(...classes.map(c => c[1]));
+        starts.push(first);
+        ends += last;
+        span += last - first;
+
+        let free = LUNCH_FROM, lunch = 0, busyUntil = classes[0][1];
+        classes.forEach(([start, end], i) => {
+            lunch = Math.max(lunch, Math.min(start, LUNCH_TO) - free);
             free = Math.max(free, end);
+            if (i > 0) {
+                const gap = start - busyUntil;
+                if (gap > 10) {
+                    gapTotal += gap;
+                    gapLongest = Math.max(gapLongest, gap);
+                }
+                busyUntil = Math.max(busyUntil, end);
+            }
         });
-        longest = Math.max(longest, LUNCH_TO - free);
-        if (longest >= lunchMinutes) lunchDays++;
+        lunch = Math.max(lunch, LUNCH_TO - free);
+        if (lunch >= lunchMinutes) lunchDays++;
     });
 
     return {
         daysUsed: all.length,
         lunchDays,
-        avgStart: all.length ? starts / all.length : 0,
-        avgEnd: all.length ? ends / all.length : 0
+        starts,
+        avgStart: all.length ? starts.reduce((a, b) => a + b, 0) / all.length : 0,
+        avgEnd: all.length ? ends / all.length : 0,
+        spanMinutes: span,
+        totalGapMinutes: gapTotal,
+        longestGap: gapLongest
     };
 }
 
@@ -1129,10 +1184,13 @@ function generateAllSchedulesComprehensive(settings = readSettings(), probe = fa
         if (!probe) lastGenerationIssue = message;
         return [];
     };
-    if (!probe) lastGenerationIssue = '';
+    if (!probe) {
+        lastGenerationIssue = '';
+        lastSearchCutShort = false;
+    }
 
     const limit = probe ? 1 : SEARCH_CAP;
-    const deadline = performance.now() + (probe ? 700 : 6000);
+    const deadline = performance.now() + (probe ? 700 : 10000);
     let steps = 0;
     let stopped = false;
 
@@ -1141,7 +1199,7 @@ function generateAllSchedulesComprehensive(settings = readSettings(), probe = fa
     const byTimes = new Map();
 
     const courseOptions = Array.from(selectedCourses).map(courseCode => {
-        let units = courseUnits[courseCode] || [];
+        let units = unitsFor(courseCode, settings.splitLab);
         const first = units[0] && (units[0].theoretical || units[0].practical);
 
         // Drop units that meet on an excluded day. Pruning here shrinks the
@@ -1175,7 +1233,7 @@ function generateAllSchedulesComprehensive(settings = readSettings(), probe = fa
 
     const blockedMandatory = courseOptions.filter(option => option.isMandatory && option.units.length === 0);
     if (blockedMandatory.length > 0) {
-        return report(t('هذي المواد إجبارية وما لها شعبة تناسب اختياراتك: {list}', {list: names(blockedMandatory)}));
+        return report(t('هذي المواد صفرية وما لها شعبة تناسب اختياراتك: {list}', {list: names(blockedMandatory)}));
     }
 
     const empty = courseOptions.filter(option => option.units.length === 0);
@@ -1191,6 +1249,7 @@ function generateAllSchedulesComprehensive(settings = readSettings(), probe = fa
         if (stopped) return true;
         if (allSchedules.length >= limit || ((++steps & 1023) === 0 && performance.now() > deadline)) {
             stopped = true;
+            if (!probe) lastSearchCutShort = true;
         }
         return stopped;
     }
@@ -1209,12 +1268,10 @@ function generateAllSchedulesComprehensive(settings = readSettings(), probe = fa
         const week = measureWeek(currentSchedule, settings.lunchMinutes);
         if (settings.lunchMode === 'all' && week.lunchDays < week.daysUsed) return;
 
-        const totalGapMinutes = sumGapMinutes(calculateDailyGaps(currentSchedule));
         const schedule = {
             units: [...currentSchedule],
             totalCredits,
-            score: calculateScheduleScore(currentSchedule, totalGapMinutes),
-            totalGapMinutes,
+            score: calculateScheduleScore(currentSchedule, week.totalGapMinutes),
             ...week
         };
 
@@ -1262,7 +1319,7 @@ function generateAllSchedulesComprehensive(settings = readSettings(), probe = fa
 
     const mandatorySchedules = generateMandatoryCombinations(mandatoryOptions, maxCredits);
     if (mandatorySchedules.length === 0) {
-        return report(t('هذي المواد الإجبارية تتعارض مع بعض: {list}', {list: names(mandatoryOptions)}));
+        return report(t('هذي المواد الصفرية تتعارض مع بعض: {list}', {list: names(mandatoryOptions)}));
     }
 
     for (const mandatorySchedule of mandatorySchedules) {
@@ -1314,34 +1371,46 @@ function generateMandatoryCombinations(mandatoryOptions, maxCredits) {
 // Functions for rendering generated schedules
 // ===============================================
 
-// Ordering of the results. Fuller schedules always come first, then lunch days
-// if the student asked for them, then their own priorities in order. Times and
-// breaks compare in half-hour steps, so ten minutes does not outweigh the next
-// priority.
+// Ranking. Each comparator looks at one thing and returns 0 on a tie, so they
+// can be chained: the next one only decides between schedules the previous one
+// found equal.
 const half = minutes => Math.round(minutes / 30);
+// The longest break is added on top of the total, so one four-hour break
+// ranks worse than four one-hour breaks.
+const breakCost = s => half(s.totalGapMinutes + s.longestGap);
+const closedCount = s => s.units.reduce((n, unit) => n +
+    [unit.theoretical, unit.practical].filter(section => section && !isSectionAvailable(section)).length, 0);
+const preferredCount = s => s.units.filter(unitHasPreferredInstructor).length;
+const earlyDays = s => {
+    const from = parseInt(DOM.lateHour.value) || 600;
+    return s.starts.filter(start => start < from).length;
+};
+
 const SORT_COMPARATORS = {
     days: (a, b) => a.daysUsed - b.daysUsed,
-    gaps: (a, b) => half(a.totalGapMinutes) - half(b.totalGapMinutes),
+    gaps: (a, b) => breakCost(a) - breakCost(b),
     early: (a, b) => half(a.avgEnd) - half(b.avgEnd),
-    late: (a, b) => half(b.avgStart) - half(a.avgStart),
+    late: (a, b) => earlyDays(a) - earlyDays(b) || half(b.avgStart) - half(a.avgStart),
+    open: (a, b) => closedCount(a) - closedCount(b),
     doctors: (a, b) => preferredCount(b) - preferredCount(a),
     hours: (a, b) => b.totalCredits - a.totalCredits
 };
 
-function preferredCount(schedule) {
-    return schedule.units.filter(unitHasPreferredInstructor).length;
-}
+// What decides when the student has not said otherwise, in this order
+const DEFAULT_ORDER = ['days', 'gaps', 'open', 'doctors'];
 
 function sortSchedules(schedules) {
     const preferLunch = DOM.lunchMode.value === 'some';
+    const keys = [...sortPriority, ...DEFAULT_ORDER.filter(key => !sortPriority.includes(key))];
     return [...schedules].sort((a, b) => {
+        // A schedule with more of the student's courses always comes first
         let order = b.units.length - a.units.length;
         if (!order && preferLunch) order = (a.daysUsed - a.lunchDays) - (b.daysUsed - b.lunchDays);
-        for (const key of sortPriority) {
+        for (const key of keys) {
             if (order) break;
             order = SORT_COMPARATORS[key](a, b);
         }
-        return order || b.score - a.score || a.daysUsed - b.daysUsed || a.totalGapMinutes - b.totalGapMinutes;
+        return order || b.score - a.score;
     });
 }
 
@@ -1395,7 +1464,7 @@ function findWaysOut() {
         const name = (units[0].theoretical || units[0].practical).name;
         const mandatory = new Set(base.mandatory);
         mandatory.delete(code);
-        tryIt(t('خل مادة «{name}» مو إجبارية', {name}), { mandatory }, () => {
+        tryIt(t('خل مادة «{name}» مو صفرية', {name}), { mandatory }, () => {
             mandatoryCourses.delete(code);
             syncSelectionInputs();
         });
@@ -1430,7 +1499,7 @@ function displayResults(schedules) {
         const lead = document.createElement('span');
         lead.textContent = t(ways.length
             ? 'جرب واحد من هذي:'
-            : 'ما تنحل بتغيير خيار واحد. قلل المواد الإجبارية أو زد أيام الدوام.');
+            : 'ما تنحل بتغيير خيار واحد. قلل المواد الصفرية أو زد أيام الدوام.');
         box.appendChild(lead);
         ways.forEach(way => {
             const button = document.createElement('button');
@@ -1463,6 +1532,7 @@ function renderSchedules() {
     lastSchedules = sortSchedules(lastSchedules);
 
     DOM.resultsSection.style.display = 'block';
+    document.getElementById('searchNote').hidden = !lastSearchCutShort;
     const shown = shownCount();
     DOM.resultsCount.textContent = shown < lastSchedules.length
         ? t('أفضل {a} من {b} جدول', {a: shown, b: lastSchedules.length})
@@ -1504,7 +1574,11 @@ function createScheduleCard(schedule, index) {
     card.className = 'schedule-card';
 
     // daysUsed / totalGapMinutes were computed once during generation
-    const { units, totalCredits, daysUsed, totalGapMinutes } = schedule;
+    const { units, totalCredits, daysUsed, totalGapMinutes, spanMinutes } = schedule;
+
+    const splitUnits = units.filter(unit => unit.split);
+    const splitNote = splitUnits.length === 0 ? '' : `
+        <div class="split-note">${t('النظري والعملي من شعبتين مختلفتين في: {list}. تأكد إنك تقدر تسجلها بهذا الشكل.', {list: splitUnits.map(unit => unit.theoretical.name).join('، ')})}</div>`;
 
     const closed = units
         .flatMap(unit => [unit.theoretical, unit.practical])
@@ -1528,7 +1602,9 @@ function createScheduleCard(schedule, index) {
         stat(units.length, 'مواد'),
         stat(totalCredits, 'ساعة'),
         daysUsed > 0 ? stat(daysUsed, 'أيام دوام') : '',
+        daysUsed > 0 ? stat(formatDuration(spanMinutes - totalGapMinutes), 'ساعات دوام') : '',
         totalGapMinutes > 0 ? stat(formatDuration(totalGapMinutes), 'بريكات', ' is-accent') : '',
+        totalGapMinutes > 0 ? stat(formatDuration(spanMinutes), 'المجموع مع البريكات') : '',
         DOM.lunchMode.value !== 'off' && daysUsed > 0 ? stat(`${schedule.lunchDays}/${daysUsed}`, 'أيام فيها غداء') : '',
         projects
     ].join('');
@@ -1560,6 +1636,7 @@ function createScheduleCard(schedule, index) {
         <div class="schedule-table">
             ${createWeeklySchedule(units)}
         </div>
+        ${splitNote}
         ${closedNote}
     `;
 
@@ -1590,6 +1667,7 @@ function scheduleToJson(schedule) {
             lab: lab ? String(lab.sectionId) : '',
             credits: unit.totalCredits,
             registered: registeredSections.has(main.sectionId),
+            split_lab: !!unit.split,
             meetings
         };
     });

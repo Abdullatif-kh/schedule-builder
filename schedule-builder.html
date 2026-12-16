@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>بناء الجدول - مولد الجداول</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='23' fill='%23111'/%3E%3Cpath d='M28 30v40M45 30v26a14 14 0 0 0 28 0V30' fill='none' stroke='%23fff' stroke-width='10'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="styles.css?v=20261216f">
-    <script src="i18n.js?v=20261216f"></script>
+    <link rel="stylesheet" href="styles.css?v=20261217a">
+    <script src="i18n.js?v=20261217a"></script>
 </head>
 <body>
     <!-- Main Container -->
@@ -104,6 +104,13 @@
                     <div class="checkbox-container">
                         <input type="checkbox" id="hideIdenticalTimes" checked>
                         <label class="checkbox-label" for="hideIdenticalTimes">إخفاء الجداول المكررة</label><span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">إذا فيه جدولين بنفس الأوقات بالضبط، يطلع لك واحد منهم.</span></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="splitLab">
+                        <label class="checkbox-label" for="splitLab">فصل شعبة النظري عن شعبة العملي</label><span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip"><b>حالة خاصة.</b> عادةً العملي مربوط بشعبة النظري. في بعض الكليات والتخصصات تقدر تسجل النظري من شعبة والعملي من شعبة ثانية، وممكن تحتاج صلاحية خاصة. لا تفعل هذا الخيار إلا إذا كنت تقدر تغير شعبة العملي.</span></span>
                     </div>
                 </div>
             </div>
@@ -254,21 +261,35 @@
             </div>
 
             <div class="sort-row">
-                <span class="sort-label">ترتيب حسب<span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">تقدر تختار أكثر من ترتيب، وأول واحد تضغطه هو الأهم. اضغطه مرة ثانية عشان تلغيه.</span></span></span>
+                <span class="sort-label">ترتيب حسب<span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">بدون ما تختار شيء، نرتب بأقل أيام دوام، بعدين أقل بريكات. وإذا تبي ترتيب ثاني، اضغط الأهم عندك أول. اضغطه مرة ثانية عشان تلغيه.</span></span></span>
                 <div class="sort-chips" id="sortChips">
                     <button type="button" data-sort="days"><i></i><span>أقل أيام دوام</span></button>
                     <button type="button" data-sort="gaps"><i></i><span>أقل بريكات</span></button>
                     <button type="button" data-sort="early"><i></i><span>أخلص بدري</span></button>
                     <button type="button" data-sort="late"><i></i><span>أبدأ متأخر</span></button>
+                    <button type="button" data-sort="open"><i></i><span>الشعب المفتوحة أول</span></button>
                     <button type="button" data-sort="doctors"><i></i><span>الدكاترة المفضلين</span></button>
                     <button type="button" data-sort="hours"><i></i><span>أكثر ساعات</span></button>
                 </div>
+            </div>
+
+            <div class="late-row" id="lateRow" hidden>
+                <label for="lateHour">أفضل إن أول محاضرة تكون من الساعة</label>
+                <select id="lateHour" class="form-select">
+                    <option value="540">9 الصباح</option>
+                    <option value="600" selected>10 الصباح</option>
+                    <option value="660">11 الصباح</option>
+                    <option value="720">12 الظهر</option>
+                    <option value="780">1 الظهر</option>
+                </select>
             </div>
 
             <div class="legend">
                 <span><i></i>نظري</span>
                 <span><i class="is-practical"></i>عملي</span>
             </div>
+
+            <p class="search-note" id="searchNote" hidden>الاحتمالات عندك كثيرة جداً وما قدرنا نفحصها كلها. قلل المواد المختارة أو حدد موادك الصفرية عشان تشوف كل الجداول.</p>
 
             <div class="schedules-grid" id="schedulesGrid">
                 <!-- Schedules will be populated here -->
@@ -292,7 +313,7 @@
         <span class="toast-message" id="toastMessage"></span>
     </div>
 
-    <script src="schedule-script.js?v=20261216f"></script>
-    <script src="export-schedule.js?v=20261216f"></script>
+    <script src="schedule-script.js?v=20261217a"></script>
+    <script src="export-schedule.js?v=20261217a"></script>
 </body>
 </html>

@@ -5,6 +5,21 @@
 
 const EN = {
     // shared
+    'فصل شعبة النظري عن شعبة العملي': 'Allow theory and lab from different sections',
+    'حالة خاصة.': 'Special case.',
+    'عادةً العملي مربوط بشعبة النظري. في بعض الكليات والتخصصات تقدر تسجل النظري من شعبة والعملي من شعبة ثانية، وممكن تحتاج صلاحية خاصة. لا تفعل هذا الخيار إلا إذا كنت تقدر تغير شعبة العملي.': 'A lab is normally tied to its theory section. In some colleges and majors you can take theory from one section and the lab from another, and it may need special permission. Only turn this on if you can change your lab section.',
+    'بدون ما تختار شيء، نرتب بأقل أيام دوام، بعدين أقل بريكات. وإذا تبي ترتيب ثاني، اضغط الأهم عندك أول. اضغطه مرة ثانية عشان تلغيه.': 'By default we sort by fewest days, then shortest breaks. For another order, tap what matters most first. Tap again to remove it.',
+    'الشعب المفتوحة أول': 'Open sections first',
+    'أفضل إن أول محاضرة تكون من الساعة': 'I prefer my first class to start from',
+    '9 الصباح': '9 AM',
+    '10 الصباح': '10 AM',
+    '11 الصباح': '11 AM',
+    '12 الظهر': '12 PM',
+    '1 الظهر': '1 PM',
+    'ساعات دوام': 'class hours',
+    'المجموع مع البريكات': 'total with breaks',
+    'النظري والعملي من شعبتين مختلفتين في: {list}. تأكد إنك تقدر تسجلها بهذا الشكل.': 'Theory and lab come from different sections in: {list}. Make sure you can register them this way.',
+    'الاحتمالات عندك كثيرة جداً وما قدرنا نفحصها كلها. قلل المواد المختارة أو حدد موادك الصفرية عشان تشوف كل الجداول.': 'There are too many combinations to check them all. Select fewer courses or mark your required ones to see every schedule.',
     'الدكاترة المفضلين': 'Preferred instructors',
     'اختر الدكاترة المفضلين أول': 'Pick your preferred instructors first',
     'بريك الغداء': 'Lunch break',
@@ -31,16 +46,16 @@ const EN = {
     'هذي الشعب مقفلة:': 'These sections are closed:',
     'ما لقينا جدول': 'No schedule fits',
     'جرب واحد من هذي:': 'Any one of these gives you a schedule:',
-    'ما تنحل بتغيير خيار واحد. قلل المواد الإجبارية أو زد أيام الدوام.': 'More than one condition is in the way. Try fewer required courses or more days.',
+    'ما تنحل بتغيير خيار واحد. قلل المواد الصفرية أو زد أيام الدوام.': 'More than one condition is in the way. Try fewer required courses or more days.',
     'خل بريك الغداء مو إلزامي': 'Make lunch “on some days”',
     'إظهار شعب باقي الدكاترة': 'Allow other instructors',
     'أضف يوم {day} لأيام دوامك': 'Attend on {day}',
     'قلل أقل عدد ساعات (الحين {n})': 'Accept fewer than {n} credits',
     'اقبل أكثر ساعات من {n}': 'Accept more than {n} credits',
-    'خل مادة «{name}» مو إجبارية': 'Make “{name}” optional',
-    'هذي المواد إجبارية وما لها شعبة تناسب اختياراتك: {list}': 'These are required but have no section that fits your options: {list}',
+    'خل مادة «{name}» مو صفرية': 'Make “{name}” optional',
+    'هذي المواد صفرية وما لها شعبة تناسب اختياراتك: {list}': 'These are required but have no section that fits your options: {list}',
     'هذي المواد ما لها شعبة تناسب اختياراتك: {list}': 'These courses have no section that fits your options: {list}',
-    'هذي المواد الإجبارية تتعارض مع بعض: {list}': 'Your required courses cannot fit together without a conflict: {list}',
+    'هذي المواد الصفرية تتعارض مع بعض: {list}': 'Your required courses cannot fit together without a conflict: {list}',
     'أفضل {a} من {b} جدول': 'Best {a} of {b} schedules',
     'نسخ كـ JSON': 'Copy as JSON',
     'تم نسخ الجدول': 'Schedule copied',
@@ -186,7 +201,7 @@ const EN = {
     'عملي': 'Lab',
     '{n} ساعات': '{n} credits',
     '{n} شعب': '{n} sections',
-    'مادة إجبارية (لازم تكون في كل جدول)': 'Required in every schedule',
+    'مادة صفرية (لازم تكون في كل جدول)': 'Required in every schedule',
     'تم تحديد جميع المواد': 'All courses selected',
     'تم إلغاء تحديد جميع المواد': 'Selection cleared',
     'تم جلب {n} شعبة مسجلة تلقائياً': '{n} registered sections filled in',
@@ -195,10 +210,10 @@ const EN = {
     'م': 'PM',
     'يرجى اختيار مادة واحدة على الأقل': 'Pick at least one course',
     'يرجى اختيار يوم واحد على الأقل': 'Pick at least one day',
-    'هناك مواد إجبارية غير محددة: {list}': 'Required courses not selected: {list}',
+    'هناك مواد صفرية غير محددة: {list}': 'Required courses not selected: {list}',
     'حدث خطأ أثناء توليد الجداول': 'Something went wrong while generating',
-    'لا توجد شعبة متاحة للمواد الإجبارية: {list}. راجع الأيام المختارة أو الشعب المغلقة': 'No section available for the required courses: {list}. Check the days or closed sections',
-    'لا يمكن الجمع بين المواد الإجبارية المختارة بدون تعارض': 'The required courses cannot fit together without a conflict',
+    'لا توجد شعبة متاحة للمواد الصفرية: {list}. راجع الأيام المختارة أو الشعب المغلقة': 'No section available for the required courses: {list}. Check the days or closed sections',
+    'لا يمكن الجمع بين المواد الصفرية المختارة بدون تعارض': 'The required courses cannot fit together without a conflict',
     'لا يوجد جدول يضم كل المواد المختارة ضمن نطاق الساعات. جرّب تفعيل "السماح بالجداول الجزئية"': 'No schedule fits all selected courses in this hours range. Try "Allow partial schedules"',
     '{n} جدول': '{n} schedules',
     'لا توجد جداول متاحة': 'No schedules found',
@@ -235,7 +250,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261216f';
+const BUILD = '20261217a';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
