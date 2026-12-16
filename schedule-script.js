@@ -350,18 +350,9 @@ function updatePreferredInstructorsDisplay() {
         return;
     }
 
-    const chips = Array.from(preferredInstructors)
-        .map(name => `<span class="instructor-chip">${name}</span>`)
-        .join('');
-
-    display.innerHTML = `
-        <div style="background: rgba(20, 184, 166, 0.15); border: 1px solid rgba(20, 184, 166, 0.4); border-radius: 8px; padding: 12px;">
-            <div style="margin-bottom: 8px; font-weight: 600; color: rgba(255, 255, 255, 0.9);">
-                الدكاترة المفضلون (${preferredInstructors.size}):
-            </div>
-            ${chips}
-        </div>
-    `;
+    display.innerHTML = `<div class="picked">${Array.from(preferredInstructors)
+        .map(name => `<span class="picked-chip">${name}</span>`)
+        .join('')}</div>`;
 }
 
 function filterInstructorList() {
@@ -407,44 +398,24 @@ function setupCourseSelection() {
             const totalSections = units.length;
             const credits = firstUnit.totalCredits;
             
-            // Determine course type badge
-            let typeBadge = '';
-            if (firstUnit.type === 'combined') {
-                typeBadge = '<span style="background: #3498db; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8em;">نظري + عملي</span>';
-            } else if (firstUnit.type === 'theoretical') {
-                typeBadge = '<span style="background: #3498db; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8em;">نظري</span>';
-            } else {
-                typeBadge = '<span style="background: #17a2b8; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8em;">عملي</span>';
-            }
-            
-            // Create course item
+            const typeLabel = { combined: 'نظري + عملي', theoretical: 'نظري', practical: 'عملي' }[firstUnit.type];
+
             const courseItem = document.createElement('div');
-            courseItem.style.cssText = 'display: flex; flex-direction: column; gap: 10px; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; margin-bottom: 8px; transition: all 0.2s;';
-            
+            courseItem.className = 'course-item';
             courseItem.innerHTML = `
-                <div style="display: flex; align-items: flex-start; gap: 10px;">
-                    <input type="checkbox" id="course_${code}" value="${code}" style="margin-top: 4px; cursor: pointer;">
-                    <label for="course_${code}" style="flex: 1; cursor: pointer; color: rgba(255, 255, 255, 0.9);">
-                        <strong style="color: #4facfe;">${code}</strong> - ${courseName} ${typeBadge}
-                        <br>
-                        <small style="color: rgba(255, 255, 255, 0.6);">الساعات: ${credits} | الشعب المتاحة: ${totalSections}</small>
+                <div class="course-main">
+                    <input type="checkbox" id="course_${code}" value="${code}">
+                    <label for="course_${code}">
+                        ${courseName}
+                        <span class="course-meta"><span class="course-code">${code}</span> · ${typeLabel} · ${credits} ساعات · ${totalSections} شعب</span>
                     </label>
                 </div>
-                <div style="display: flex; align-items: center; gap: 8px; padding-right: 30px;">
-                    <input type="checkbox" id="mandatory_${code}" value="${code}" style="cursor: pointer;">
-                    <label for="mandatory_${code}" style="font-size: 0.9em; color: #f39c12; font-weight: 600; cursor: pointer;">
-                        🔴 مادة إجبارية (لازم تكون في كل جدول)
-                    </label>
-                </div>
+                <label class="course-mandatory">
+                    <input type="checkbox" id="mandatory_${code}" value="${code}">
+                    إجبارية في كل جدول
+                </label>
             `;
-            
-            courseItem.addEventListener('mouseenter', () => {
-                courseItem.style.background = 'rgba(255, 255, 255, 0.1)';
-            });
-            courseItem.addEventListener('mouseleave', () => {
-                courseItem.style.background = 'rgba(255, 255, 255, 0.05)';
-            });
-            
+
             DOM.coursesList.appendChild(courseItem);
             
             // Add event listeners
@@ -572,19 +543,13 @@ function updateRegisteredSectionsDisplay() {
         }
     });
     
-    let html = '<div style="background: rgba(243, 156, 18, 0.2); border: 1px solid rgba(243, 156, 18, 0.4); border-radius: 8px; padding: 12px; margin-top: 10px;">';
-    
-    if (validSections.length > 0) {
-        html += `<div style="margin-bottom: 8px; font-weight: 600; color: rgba(255, 255, 255, 0.9);">الشعب الصحيحة (${validSections.length}):</div>`;
-        validSections.forEach(section => {
-            html += `<span style="display: inline-block; background: rgba(243, 156, 18, 0.8); color: white; padding: 4px 10px; margin: 2px; border-radius: 12px; font-size: 0.85em; font-weight: 600;">${section.code} - ${section.sectionId}</span>`;
-        });
-    }
-    
+    let html = '<div class="picked">';
+    validSections.forEach(section => {
+        html += `<span class="picked-chip">${section.code} - ${section.sectionId}</span>`;
+    });
     if (invalidSections.length > 0) {
-        html += `<div style="margin-top: 10px; color: #e74c3c; font-weight: 600;">شعب غير موجودة: ${invalidSections.join(', ')}</div>`;
+        html += `<span class="picked-missing">شعب غير موجودة: ${invalidSections.join(', ')}</span>`;
     }
-    
     html += '</div>';
     display.innerHTML = html;
 }
@@ -626,15 +591,7 @@ function timeToMinutes(timeStr) {
 function showToast(message, type = 'success') {
     DOM.toastMessage.textContent = message;
     
-    // Set toast color based on type
-    const colors = {
-        success: 'rgba(39, 174, 96, 0.95)',
-        error: 'rgba(231, 76, 60, 0.95)',
-        warning: 'rgba(243, 156, 18, 0.95)',
-        info: 'rgba(52, 152, 219, 0.95)'
-    };
-    
-    DOM.toast.style.background = colors[type] || colors.info;
+    DOM.toast.dataset.type = type;
     DOM.toast.classList.add('show');
     
     setTimeout(() => {
@@ -1158,16 +1115,14 @@ function displayResults(schedules) {
         DOM.loadMoreContainer.style.display = 'none';
         DOM.resultsCount.textContent = '0 جدول';
         DOM.schedulesGrid.innerHTML = `
-            <div class="glass-card" style="padding: 60px; text-align: center;">
-                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto 20px; opacity: 0.5;">
+            <div class="glass-card empty-results">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="12" y1="8" x2="12" y2="12"></line>
                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
                 </svg>
-                <h2 style="color: rgba(255, 255, 255, 0.9); margin-bottom: 15px;">لا توجد جداول متاحة</h2>
-                <p style="color: rgba(255, 255, 255, 0.7); font-size: 1.1rem;">
-                    ${lastGenerationIssue || 'جرب تعديل خياراتك أو تضمين الشعب المغلقة'}
-                </p>
+                <h2>لا توجد جداول متاحة</h2>
+                <p>${lastGenerationIssue || 'جرب تعديل خياراتك أو تضمين الشعب المغلقة'}</p>
             </div>
         `;
         return;
@@ -1214,224 +1169,135 @@ function renderNextBatch() {
         : '';
 }
 
+// 13:50 — the same way the extension's timetable writes durations
+function formatDuration(minutes) {
+    return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
+}
+
 function createScheduleCard(schedule, index) {
     const card = document.createElement('div');
-    card.className = 'schedule-card glass-card';
-    
+    card.className = 'schedule-card';
+
     // daysUsed / totalGapMinutes were computed once during generation
-    const { units, totalCredits, score, daysUsed, totalGapMinutes } = schedule;
+    const { units, totalCredits, daysUsed, totalGapMinutes } = schedule;
 
-    // Calculate statistics
-    let mandatoryCount = 0;
-    let optionalCount = 0;
-    let openSections = 0;
     let closedSections = 0;
-    let registeredSectionCount = 0;
-    let preferredCount = 0;
-
     units.forEach(unit => {
-        const courseCode = unit.theoretical ? unit.theoretical.code : unit.practical.code;
-
-        if (mandatoryCourses.has(courseCode)) {
-            mandatoryCount++;
-        } else {
-            optionalCount++;
-        }
-
         [unit.theoretical, unit.practical].forEach(section => {
-            if (!section) return;
-
-            if (registeredSections.has(section.sectionId)) {
-                registeredSectionCount++;
-            } else if (section.status === 'مفتوحة') {
-                openSections++;
-            } else {
+            if (section && section.status !== 'مفتوحة' && !registeredSections.has(section.sectionId)) {
                 closedSections++;
-            }
-
-            if (isPreferredInstructor(section.instructor)) {
-                preferredCount++;
             }
         });
     });
 
-    const gapHours = Math.floor(totalGapMinutes / 60);
-    const gapMins = totalGapMinutes % 60;
-    const gapText = totalGapMinutes > 0 ?
-        `${gapHours > 0 ? gapHours + 'س ' : ''}${gapMins > 0 ? gapMins + 'د' : ''}` :
-        'لا يوجد';
+    const stat = (value, label, extra = '') =>
+        `<span class="stat${extra}"><b>${value}</b>${label}</span>`;
 
-    const courseCount = units.length;
+    const stats = [
+        stat(units.length, 'مواد'),
+        stat(totalCredits, 'ساعة'),
+        daysUsed > 0 ? stat(daysUsed, 'أيام دوام') : '',
+        totalGapMinutes > 0 ? stat(formatDuration(totalGapMinutes), 'بريكات', ' is-accent') : '',
+        closedSections > 0 ? stat(closedSections, closedSections === 1 ? 'شعبة مغلقة' : 'شعب مغلقة', ' is-closed') : ''
+    ].join('');
 
     card.innerHTML = `
         <div class="schedule-card-header">
             <div class="schedule-info">
-                <h3>الجدول رقم ${index}</h3>
-                <div class="schedule-stats">
-                    <span class="stat-badge">المواد: ${courseCount}</span>
-                    <span class="stat-badge">الساعات: ${totalCredits}</span>
-                    <span class="stat-badge">الأيام: ${daysUsed}</span>
-                    <span class="stat-badge">الفراغات: ${gapText}</span>
-                    ${mandatoryCount > 0 ? `<span class="stat-badge" style="background: rgba(231,76,60,0.3);">إجباري: ${mandatoryCount}</span>` : ''}
-                    ${optionalCount > 0 ? `<span class="stat-badge" style="background: rgba(52,152,219,0.3);">اختياري: ${optionalCount}</span>` : ''}
-                    <span class="stat-badge" style="background: rgba(39,174,96,0.3);">مفتوح: ${openSections}</span>
-                    ${registeredSectionCount > 0 ? `<span class="stat-badge" style="background: rgba(243,156,18,0.3);">مسجل: ${registeredSectionCount}</span>` : ''}
-                    ${closedSections > 0 ? `<span class="stat-badge" style="background: rgba(231,76,60,0.3);">مغلق: ${closedSections}</span>` : ''}
-                    ${preferredCount > 0 ? `<span class="stat-badge" style="background: rgba(20,184,166,0.35);">⭐ مفضل: ${preferredCount}</span>` : ''}
-                    <span class="stat-badge" style="background: rgba(155,89,182,0.3);">النقاط: ${score}</span>
-                </div>
+                <h3>الجدول ${index}</h3>
+                <div class="schedule-stats">${stats}</div>
             </div>
-            <button class="btn btn-primary export-schedule-btn" data-schedule-number="${index}">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button class="btn export-schedule-btn" data-schedule-number="${index}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
                     <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
-                تنزيل الجدول
+                تحميل كصورة
             </button>
         </div>
         <div class="schedule-table">
             ${createWeeklySchedule(units)}
         </div>
     `;
-    
+
     return card;
 }
 
 function createWeeklySchedule(units) {
     const dayMapping = {1: 'الأحد', 2: 'الاثنين', 3: 'الثلاثاء', 4: 'الأربعاء', 5: 'الخميس'};
-    
+
     const dailySchedules = {};
-    
-    // Organize sessions by day
     units.forEach(unit => {
-        const sessions = [];
-        
-        if (unit.theoretical) {
-            unit.theoretical.schedule.sessions.forEach(session => {
-                sessions.push({
-                    ...session,
-                    unit: unit,
-                    section: unit.theoretical,
-                    type: 'نظري'
-                });
+        [[unit.theoretical, 'نظري'], [unit.practical, 'عملي']].forEach(([section, type]) => {
+            if (!section) return;
+            section.schedule.sessions.forEach(session => {
+                (dailySchedules[session.day] ||= []).push({ ...session, section, type });
             });
-        }
-        
-        if (unit.practical) {
-            unit.practical.schedule.sessions.forEach(session => {
-                sessions.push({
-                    ...session,
-                    unit: unit,
-                    section: unit.practical,
-                    type: 'عملي'
-                });
-            });
-        }
-        
-        sessions.forEach(session => {
-            if (!dailySchedules[session.day]) {
-                dailySchedules[session.day] = [];
-            }
-            dailySchedules[session.day].push(session);
         });
     });
-    
-    // Sort sessions by start time for each day
+
     Object.values(dailySchedules).forEach(sessions => {
         sessions.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
     });
-    
+
     const dailyGaps = calculateDailyGaps(units);
-    
-    // Build weekly grid
+    const star = '<svg viewBox="0 0 24 24" fill="currentColor" aria-label="دكتور مفضل"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>';
+
     let grid = '<div class="weekly-grid">';
-    
-    // Add day columns
+
     for (let dayIndex = 1; dayIndex <= 5; dayIndex++) {
-        const dayName = dayMapping[dayIndex];
         const sessions = dailySchedules[dayIndex] || [];
         const gaps = dailyGaps[dayIndex] || [];
-        
+
         grid += `
-            <div class="day-column">
-                <div class="day-header">${dayName}</div>
-                <div class="day-sessions">
+            <div class="day-column${sessions.length === 0 ? ' is-off' : ''}">
+                <div class="day-header">${dayMapping[dayIndex]}</div>
         `;
-        
+
         if (sessions.length === 0) {
-            grid += '<div class="no-sessions">لا يوجد دوام</div>';
-        } else {
-            for (let i = 0; i < sessions.length; i++) {
-                const session = sessions[i];
-                const isRegistered = registeredSections.has(session.section.sectionId);
-                
-                let statusColor, statusText, sessionBg;
-                if (isRegistered) {
-                    statusColor = '#F6AD55';
-                    statusText = 'مسجل مسبقاً';
-                    sessionBg = 'linear-gradient(135deg, rgba(246, 173, 85, 0.2), rgba(237, 137, 54, 0.15))';
-                } else if (session.section.status === 'مفتوحة') {
-                    statusColor = '#48BB78';
-                    statusText = 'مفتوحة';
-                    sessionBg = 'linear-gradient(135deg, rgba(72, 187, 120, 0.2), rgba(56, 161, 105, 0.15))';
-                } else {
-                    statusColor = '#F56565';
-                    statusText = 'مغلقة';
-                    sessionBg = 'linear-gradient(135deg, rgba(245, 101, 101, 0.2), rgba(229, 62, 62, 0.15))';
-                }
-                
-                const typeColor = session.type === 'نظري' ? '#14B8A6' : '#FF6B35';
-                const isClosed = session.section.status === 'مغلقة';
-                const closedBorder = isClosed ? 'border: 3px solid #EF4444 !important;' : '';
-                
-                grid += `
-                    <div class="session-card" style="border-color: ${statusColor}; background: ${sessionBg}; border-width: 2px; ${closedBorder}">
-                        <div class="session-header" style="background: linear-gradient(135deg, ${typeColor}, ${typeColor === '#14B8A6' ? '#0D9488' : '#F7931E'});">
-                            ${session.section.name}
-                        </div>
-                        <div class="session-body" style="background: rgba(255, 255, 255, 0.95); color: #1a202c;">
-                            <div class="session-time" style="color: ${typeColor};">${convertTo12Hour(session.startTime)} - ${convertTo12Hour(session.endTime)}</div>
-                            <div class="session-details" style="color: #4a5568;">
-                                ${session.section.code} | ${session.type} | ${session.room}<br>
-                                <strong style="color: #2d3748;">د. ${session.section.instructor}${isPreferredInstructor(session.section.instructor) ? ' ⭐' : ''}</strong><br>
-                                الشعبة: ${session.section.sectionId}<br>
-                                <span style="color: ${statusColor}; font-weight: bold;">${statusText}</span>
-                                ${isRegistered ? '<br><span style="color: #F6AD55; font-size: 1.1em;">📝</span>' : ''}
-                            </div>
-                        </div>
-                    </div>
-                `;
-                
-                // Add gap indicator if exists
-                const gapAfter = gaps.find(gap => gap.afterTime === session.endTime);
-                if (gapAfter) {
-                    grid += `<div class="gap-indicator">⏰ ${gapAfter.gapText}</div>`;
-                }
-            }
+            grid += '<div class="no-sessions">يوم راحة</div>';
         }
-        
-        grid += '</div></div>';
+
+        sessions.forEach(session => {
+            const section = session.section;
+            let statusChip = '';
+            if (registeredSections.has(section.sectionId)) {
+                statusChip = '<span class="chip chip-registered">مسجلة</span>';
+            } else if (section.status !== 'مفتوحة') {
+                statusChip = '<span class="chip chip-closed">مغلقة</span>';
+            }
+
+            const name = normalizeInstructor(section.instructor);
+            const preferred = isPreferredInstructor(section.instructor);
+            const instructor = name
+                ? `<div class="session-instructor${preferred ? ' is-preferred' : ''}">د. ${name}${preferred ? star : ''}</div>`
+                : '';
+
+            grid += `
+                <div class="session-card${session.type === 'عملي' ? ' is-practical' : ''}">
+                    <div class="session-name">${section.name}</div>
+                    <div class="session-time">${convertTo12Hour(session.startTime)} - ${convertTo12Hour(session.endTime)}</div>
+                    <div class="session-chips">
+                        ${session.room ? `<span class="chip chip-room">${session.room}</span>` : ''}
+                        <span class="chip">${section.sectionId}</span>
+                        <span class="chip">${section.code}</span>
+                        ${statusChip}
+                    </div>
+                    ${instructor}
+                </div>
+            `;
+
+            const gapAfter = gaps.find(gap => gap.afterTime === session.endTime);
+            if (gapAfter) {
+                grid += `<div class="gap-indicator">بريك ${formatDuration(gapAfter.gapMinutes)}</div>`;
+            }
+        });
+
+        grid += '</div>';
     }
-    
-    grid += '</div>';
-    
-    // Add total gaps summary
-    const totalGapMinutes = Object.values(dailyGaps).reduce((total, dayGaps) => {
-        return total + dayGaps.reduce((dayTotal, gap) => dayTotal + gap.gapMinutes, 0);
-    }, 0);
-    
-    if (totalGapMinutes > 0) {
-        const totalHours = Math.floor(totalGapMinutes / 60);
-        const totalMins = totalGapMinutes % 60;
-        grid += `
-            <div style="margin-top: 15px; padding: 15px; background: rgba(255, 193, 7, 0.2); border: 1px solid rgba(255, 193, 7, 0.4); border-radius: 8px; text-align: center; color: rgba(255, 255, 255, 0.9); font-weight: 600;">
-                إجمالي الفراغات: ${totalHours > 0 ? `${totalHours} ساعة ` : ''}${totalMins > 0 ? `${totalMins} دقيقة` : ''}
-            </div>
-        `;
-    }
-    
-    return grid;
+
+    return grid + '</div>';
 }
 
 // Export schedule (placeholder for future implementation)

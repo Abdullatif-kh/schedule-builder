@@ -313,17 +313,7 @@ elements.generateBtn.addEventListener('click', () => {
 function showToast(message, type = 'success') {
     elements.toastMessage.textContent = message;
 
-    // Set toast color based on type
-    if (type === 'success') {
-        elements.toast.style.background = 'rgba(39, 174, 96, 0.95)';
-    } else if (type === 'error') {
-        elements.toast.style.background = 'rgba(231, 76, 60, 0.95)';
-    } else if (type === 'warning') {
-        elements.toast.style.background = 'rgba(243, 156, 18, 0.95)';
-    } else {
-        elements.toast.style.background = 'rgba(52, 152, 219, 0.95)';
-    }
-
+    elements.toast.dataset.type = type;
     elements.toast.classList.add('show');
 
     setTimeout(() => {

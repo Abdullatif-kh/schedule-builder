@@ -47,7 +47,9 @@ async function exportScheduleToPNG(scheduleCard, scheduleNumber) {
         clone.style.position = 'absolute';
         clone.style.left = '-9999px';
         clone.style.top = '0';
-        clone.style.width = scheduleCard.offsetWidth + 'px';
+        // Full table width, even when it scrolls sideways on a small screen
+        const grid = scheduleCard.querySelector('.weekly-grid');
+        clone.style.width = Math.max(scheduleCard.offsetWidth, grid.scrollWidth + 18) + 'px';
         document.body.appendChild(clone);
 
         // Remove export button from clone
@@ -61,7 +63,7 @@ async function exportScheduleToPNG(scheduleCard, scheduleNumber) {
             scale: 1.3, // Reduced from 1.5 - 35% faster
             useCORS: true,
             allowTaint: true,
-            backgroundColor: '#0f172a',
+            backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
             logging: false,
             width: clone.offsetWidth,
             height: clone.offsetHeight,
@@ -113,7 +115,7 @@ async function exportScheduleToPNG(scheduleCard, scheduleNumber) {
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
-            <span>تنزيل الجدول</span>
+            <span>تحميل كصورة</span>
         `;
         exportBtn.disabled = false;
     }
