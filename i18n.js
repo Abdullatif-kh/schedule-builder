@@ -5,6 +5,9 @@
 
 const EN = {
     // shared
+    'ضبط جدولك زي خويك': 'Get your schedule sorted like your friend',
+    'اختار موادك، ويطلع لك كل جدول ممكن بلا تعارض': 'Pick your courses and get every schedule that fits without a conflict',
+    'جرب الأداة': 'Try it',
     'تحديث المواد تلقائياً': 'Refresh courses automatically',
     'كل فترة تختارها، الإضافة تسحب المواد من موقع الجامعة وتحدث لك المفتوح والمقفل. موادك وخياراتك ما تتغير. يشتغل وهذي الصفحة قدامك، وأنت مسجل دخولك في موقع الجامعة.': 'As often as you choose, the extension reads the courses from the university site and updates what is open or closed. Your courses and options don’t change. It runs while this page is in front of you and you are signed in.',
     'كل دقيقة': 'Every minute',
@@ -327,7 +330,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217j';
+const BUILD = '20261217k';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

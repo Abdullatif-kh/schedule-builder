@@ -2366,3 +2366,53 @@ body {
 #autoStatus:empty {
     display: none;
 }
+
+/* إعلان الأداة، يطلع في الجدول المشارك فقط */
+.share-cta {
+    display: none;
+}
+
+.shared-view .share-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+    padding: 16px 20px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #005ce6, #0047b3);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.share-cta-text {
+    display: grid;
+    gap: 2px;
+}
+
+.share-cta-text strong {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.share-cta-text span {
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+
+.share-cta-btn {
+    padding: 11px 24px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #0047b3;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background .12s;
+}
+
+.share-cta:hover .share-cta-btn {
+    background: #e2e2e8;
+}
