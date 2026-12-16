@@ -5,6 +5,24 @@
 
 const EN = {
     // shared
+    'المواد اللي تبي تنزلها': 'Courses you want to take',
+    'تدخل في احتمالات الجدول': 'Included when building schedules',
+    'مادة صفرية: لازم تكون في كل جدول': 'Required: must be in every schedule',
+    'الأسهل': 'Easiest',
+    'إضافة كروم': 'Chrome extension',
+    'تثبتها مرة وحدة، وبعدها بضغطة زر تجيب موادك وتفتح لك منظم الجدول. قريباً في متجر كروم.': 'Install it once, then one click fetches your courses and opens the organizer. Coming soon to the Chrome Web Store.',
+    'قريباً في متجر كروم': 'Coming soon to the Chrome Web Store',
+    'بدون تثبيت': 'No install',
+    'زر في المفضلة': 'A bookmark button',
+    'تحط زر في مفضلة المتصفح، وتضغطه وأنت في صفحة المقررات المطروحة بموقع الجامعة.': 'Put a button in your bookmarks and press it on the offered courses page of the university site.',
+    'ورني الطريقة': 'Show me how',
+    'عندك ملف': 'You have a file',
+    'رفع ملف المواد': 'Upload a courses file',
+    'إذا عندك ملف المواد (JSON) من قبل، ارفعه وابدأ.': 'If you already have the courses file (JSON), upload it and start.',
+    'طريقة قديمة: سكربت في Console': 'Old way: a Console script',
+    'أداة طلابية مستقلة، لا تتبع الجامعة': 'Independent student tool, not affiliated with the university',
+    'تواصل مع المطور': 'Contact the developer',
+    'الخصوصية': 'Privacy',
     'اسحب الجدول يمين ويسار عشان تشوف كل الأيام': 'Swipe the schedule sideways to see all the days',
     'ضبط جدولك زي خويك': 'Get your schedule sorted like your friend',
     'اختار موادك، ويطلع لك كل جدول ممكن بلا تعارض': 'Pick your courses and get every schedule that fits without a conflict',
@@ -331,7 +349,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217m';
+const BUILD = '20261217n';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

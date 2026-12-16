@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منظم الجدول - الجامعة الإسلامية</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='23' fill='%23111'/%3E%3Cpath d='M28 30v40M45 30v26a14 14 0 0 0 28 0V30' fill='none' stroke='%23fff' stroke-width='10'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="styles.css?v=20261217m">
-    <script src="i18n.js?v=20261217m"></script>
+    <link rel="stylesheet" href="styles.css?v=20261217n">
+    <script src="i18n.js?v=20261217n"></script>
 </head>
 <body>
     <!-- Main Container -->
@@ -33,221 +33,64 @@
             </div>
         </div>
 
-        <!-- Chrome Extension (fast path) -->
-        <div class="extension-card glass-card">
-            <div class="extension-header">
-                <div class="extension-badge">الطريقة السريعة</div>
-                <h3 class="extension-title">إضافة كروم، بدون F12 وبدون رفع ملف</h3>
-            </div>
-            <p class="extension-description">
-                ثبّت الإضافة مرة واحدة، وبعدها تسحب المواد المطروحة بضغطة زر واحدة وتفتح لك هذه الأداة وبياناتك جاهزة فيها.
-            </p>
-
-            <div class="extension-grid">
-                <ol class="instructions-list">
-                    <li>نزّل الإضافة وفك الضغط</li>
-                    <li>افتح <kbd>chrome://extensions</kbd></li>
-                    <li>فعّل <strong>وضع المطوّر</strong></li>
-                    <li>اضغط <strong>تحميل غير مُحزَّمة</strong> واختر المجلد اللي فكيته</li>
-                    <li>افتح صفحة المقررات المطروحة واضغط أيقونة الإضافة ← <strong>ابدأ السحب</strong></li>
-                </ol>
-
-                <div class="extension-actions">
-                    <a class="btn btn-primary" href="https://github.com/Abdullatif-kh/IU-Extension/archive/refs/heads/main.zip">
-                        <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
-                        </svg>
-                        تحميل الإضافة
-                    </a>
-                    <a class="btn btn-secondary" href="https://github.com/Abdullatif-kh/IU-Extension#readme">
-                        <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                        </svg>
-                        شرح التثبيت
-                    </a>
-                    <button type="button" class="btn btn-secondary" data-open-import>استخدام بدون إضافة</button>
-                </div>
+        <div class="ways">
+            <div class="way glass-card">
+                <span class="way-badge is-main">الأسهل</span>
+                <h3>إضافة كروم</h3>
+                <p>تثبتها مرة وحدة، وبعدها بضغطة زر تجيب موادك وتفتح لك منظم الجدول. قريباً في متجر كروم.</p>
+                <button type="button" class="btn btn-primary" disabled>قريباً في متجر كروم</button>
             </div>
 
-            <p class="extension-note">
-                أو تابع الخطوات الثلاث بالأسفل للطريقة اليدوية عبر Console
-            </p>
-        </div>
-
-        <!-- Steps Grid -->
-        <div class="steps-grid">
-            <!-- Step 1: Extract Data -->
-            <div class="step-card glass-card" data-step="1">
-                <div class="step-number">
-                    <span>1</span>
-                </div>
-                <div class="step-content">
-                    <h3 class="step-title">استخرج بيانات المواد</h3>
-                    <p class="step-description">
-                        السكربت يسحب المواد المطروحة من النظام الأكاديمي
-                    </p>
-                    
-                    <div class="script-actions">
-                        <button class="btn btn-primary" id="copyScriptBtn">
-                            <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                            </svg>
-                            نسخ السكربت
-                        </button>
-                        <button class="btn btn-secondary" id="downloadScriptBtn">
-                            <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="7 10 12 15 17 10"></polyline>
-                                <line x1="12" y1="15" x2="12" y2="3"></line>
-                            </svg>
-                            تحميل السكربت
-                        </button>
-                    </div>
-
-                    <div class="instructions-box">
-                        <h4 class="instructions-title">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                            </svg>
-                            طريقة الاستخدام:
-                        </h4>
-                        <ol class="instructions-list">
-                            <li>انتقل إلى موقع الجامعة ← النظام الأكاديمي</li>
-                            <li>اختر: التسجيل الإلكتروني ← المقررات المطروحة وفق الخطة</li>
-                            <li>اضغط <kbd>F12</kbd> لفتح أدوات المطور</li>
-                            <li>انتقل إلى تبويب <strong>Console</strong></li>
-                            <li>الصق السكربت واضغط <kbd>Enter</kbd></li>
-                            <li>انتظر حتى يكتمل التحميل (سيُحفظ ملف JSON تلقائياً)</li>
-                        </ol>
-                    </div>
-                </div>
+            <div class="way glass-card">
+                <span class="way-badge">بدون تثبيت</span>
+                <h3>زر في المفضلة</h3>
+                <p>تحط زر في مفضلة المتصفح، وتضغطه وأنت في صفحة المقررات المطروحة بموقع الجامعة.</p>
+                <button type="button" class="btn btn-secondary" data-open-import>ورني الطريقة</button>
             </div>
 
-            <!-- Step 2: Upload File -->
-            <div class="step-card glass-card" data-step="2">
-                <div class="step-number">
-                    <span>2</span>
+            <div class="way glass-card">
+                <span class="way-badge">عندك ملف</span>
+                <h3>رفع ملف المواد</h3>
+                <p>إذا عندك ملف المواد (JSON) من قبل، ارفعه وابدأ.</p>
+                <div class="upload-zone" id="uploadZone">
+                    <input type="file" id="fileInput" accept=".json" hidden>
+                    <div class="upload-icon"></div>
+                    <p class="upload-text"><strong>اسحب الملف هنا</strong> أو انقر للتصفح</p>
                 </div>
-                <div class="step-content">
-                    <h3 class="step-title">ارفع ملف المواد</h3>
-                    <p class="step-description">
-                        قم برفع ملف JSON الذي تم إنشاؤه من السكربت
-                    </p>
-                    
-                    <div class="upload-zone" id="uploadZone">
-                        <input type="file" id="fileInput" accept=".json" hidden>
-                        <div class="upload-icon">
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="17 8 12 3 7 8"></polyline>
-                                <line x1="12" y1="3" x2="12" y2="15"></line>
-                            </svg>
-                        </div>
-                        <p class="upload-text">
-                            <strong>اسحب الملف هنا</strong> أو انقر للتصفح
-                        </p>
-                        <p class="upload-hint">JSON فقط</p>
-                    </div>
-
-                    <div class="file-info" id="fileInfo" style="display: none;">
-                        <div class="file-details">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
-                                <polyline points="13 2 13 9 20 9"></polyline>
-                            </svg>
-                            <div class="file-text">
-                                <p class="file-name" id="fileName"></p>
-                                <p class="file-size" id="fileSize"></p>
-                            </div>
-                        </div>
-                        <button class="btn-remove" id="removeFileBtn">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 3: Generate Schedule -->
-            <div class="step-card glass-card" data-step="3">
-                <div class="step-number">
-                    <span>3</span>
-                </div>
-                <div class="step-content">
-                    <h3 class="step-title">اصنع جدولك</h3>
-                    <p class="step-description">
-                        اختر تفضيلاتك وولد الجداول
-                    </p>
-                    
-                    <div class="features-list">
-                        <div class="feature-item">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            <span>توليد جداول متعددة تلقائياً</span>
-                        </div>
-                        <div class="feature-item">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            <span>تجنب التعارضات الزمنية</span>
-                        </div>
-                        <div class="feature-item">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            <span>تقليل الفراغات بين المحاضرات</span>
-                        </div>
-                        <div class="feature-item">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            <span>تفضيل الشعب المفتوحة</span>
-                        </div>
-                        <div class="feature-item">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            <span>خيارات مرنة للتخصيص</span>
-                        </div>
-                        <div class="feature-item">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            <span>عرض احصائيات تفصيلية</span>
+                <div class="file-info" id="fileInfo" style="display: none;">
+                    <div class="file-details">
+                        <div class="file-text">
+                            <p class="file-name" id="fileName"></p>
+                            <p class="file-size" id="fileSize"></p>
                         </div>
                     </div>
-
-                    <button class="btn btn-primary btn-large btn-generate" id="generateBtn" disabled>
-                        <svg class="btn-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                        </svg>
-                        ابدأ بناء الجدول
+                    <button class="btn-remove" id="removeFileBtn" aria-label="حذف">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </button>
                 </div>
+                <button class="btn btn-primary" id="generateBtn" disabled>ابدأ بناء الجدول</button>
             </div>
         </div>
 
-        <!-- Footer -->
-        <footer class="footer">
-            <div class="footer-content glass-card">
-                <p>
-                    أداة مطورة لطلاب الجامعة الإسلامية
-                </p>
-                <p class="footer-note">
-                    أداة مستقلة - غير تابعة رسمياً للجامعة
-                </p>
+        <details class="old-way glass-card">
+            <summary>طريقة قديمة: سكربت في Console</summary>
+            <div class="script-actions">
+                <button class="btn btn-secondary" id="copyScriptBtn">نسخ السكربت</button>
+                <button class="btn btn-secondary" id="downloadScriptBtn">تحميل السكربت</button>
             </div>
+            <ol class="instructions-list">
+                <li>انتقل إلى موقع الجامعة ← النظام الأكاديمي</li>
+                <li>اختر: التسجيل الإلكتروني ← المقررات المطروحة وفق الخطة</li>
+                <li>اضغط <kbd>F12</kbd> لفتح أدوات المطور</li>
+                <li>انتقل إلى تبويب <strong>Console</strong></li>
+                <li>الصق السكربت واضغط <kbd>Enter</kbd></li>
+                <li>انتظر حتى يكتمل التحميل (سيُحفظ ملف JSON تلقائياً)</li>
+            </ol>
+        </details>
+
+        <footer class="footer">
+            <p>أداة طلابية مستقلة، لا تتبع الجامعة</p>
+            <p><a href="https://github.com/Abdullatif-kh" target="_blank" rel="noopener">تواصل مع المطور</a> · <a href="privacy.html">الخصوصية</a></p>
         </footer>
     </div>
 
@@ -297,7 +140,7 @@
         </div>
     </div>
 
-    <script src="import.js?v=20261217m"></script>
-    <script src="landing-script.js?v=20261217m"></script>
+    <script src="import.js?v=20261217n"></script>
+    <script src="landing-script.js?v=20261217n"></script>
 </body>
 </html>
