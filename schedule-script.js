@@ -124,6 +124,7 @@ function loadCourseData(storedData) {
         setupInstructorSelection();
         setupEventListeners();
         restoreChoices();
+        selectForNewData(rawData);
         applyScrapedRegisteredSections(rawData);
         writePref('courseData', storedData);
 
@@ -181,6 +182,28 @@ function restoreChoices() {
     syncSelectionInputs();
     updatePreferredInstructorsDisplay();
     updateRegisteredSections();
+}
+
+// Courses of the student's level or below (sent by the extension)
+let zeroCourses = new Set();
+const codeKey = code => String(code).replace(/\s+/g, ' ').trim();
+
+// New data starts with every course selected and the required ones marked.
+// The same data opened again keeps whatever the student changed since.
+function selectForNewData(rawData) {
+    const zero = Array.isArray(rawData.zeroCourses) ? rawData.zeroCourses.map(codeKey) : [];
+    const codes = Object.keys(courseUnits);
+    zeroCourses = new Set(codes.filter(code => zero.includes(codeKey(code))));
+    setupCourseSelection();
+
+    const stamp = JSON.stringify([rawData.generatedAt || '', codes, [...zeroCourses]]);
+    if (readPref('sb_data_stamp') !== stamp) {
+        selectedCourses = new Set(codes);
+        mandatoryCourses = new Set(zeroCourses);
+        writePref('sb_data_stamp', stamp);
+    }
+    syncSelectionInputs();
+    saveChoices();
 }
 
 function syncSelectionInputs() {
@@ -485,7 +508,7 @@ function setupCourseSelection() {
                     <input type="checkbox" id="course_${code}" value="${code}">
                     <label for="course_${code}">
                         ${courseName}
-                        <span class="course-meta"><span class="course-code">${code}</span> · ${t(typeLabel)} · ${t('{n} ساعات', {n: credits})} · ${t('{n} شعب', {n: totalSections})}</span>
+                        <span class="course-meta"><span class="course-code">${code}</span> · ${t(typeLabel)} · ${t('{n} ساعات', {n: credits})} · ${t('{n} شعب', {n: totalSections})}${zeroCourses.has(code) ? ` · <span class="course-code">${t('صفرية')}</span>` : ''}</span>
                     </label>
                 </div>
                 <label class="course-mandatory">
@@ -1015,7 +1038,7 @@ function generateAllSchedulesComprehensive() {
         .map(option => option.code);
 
     if (blockedMandatory.length > 0) {
-        lastGenerationIssue = t('لا توجد شعبة متاحة للمواد الإجبارية: {list} — راجع الأيام المختارة أو الشعب المغلقة', {list: blockedMandatory.join('، ')});
+        lastGenerationIssue = t('لا توجد شعبة متاحة للمواد الإجبارية: {list}. راجع الأيام المختارة أو الشعب المغلقة', {list: blockedMandatory.join('، ')});
         console.log(lastGenerationIssue);
         return [];
     }
@@ -1121,7 +1144,7 @@ function generateAllSchedulesComprehensive() {
     console.log(`Generated ${allSchedules.length} unique schedules in ${(endTime - startTime).toFixed(2)}ms`);
 
     if (allSchedules.length === 0 && !allowPartialSchedules) {
-        lastGenerationIssue = t('لا يوجد جدول يضم كل المواد المختارة ضمن نطاق الساعات — جرّب تفعيل "السماح بالجداول الجزئية"');
+        lastGenerationIssue = t('لا يوجد جدول يضم كل المواد المختارة ضمن نطاق الساعات. جرّب تفعيل "السماح بالجداول الجزئية"');
     }
 
     return allSchedules;

@@ -5,19 +5,23 @@
 
 const EN = {
     // shared
+    'اختر موادك، ويطلع لك كل جدول ممكن بلا تعارض': 'Pick your courses and get every schedule that fits without a conflict',
+    'تدخل الشعب المقفلة في الجداول، لو تنتظر وحدة تنفتح.': 'Adds closed sections, in case you are waiting for one to open.',
+    'يطلع لك جداول حتى لو ما دخلت فيها كل موادك.': 'Shows schedules even if not all your courses fit.',
+    'إذا جدولين بنفس الأوقات ويختلفون برقم الشعبة بس، يظهر واحد.': 'Two schedules with the same times and different section numbers show once.',
+    'المادة اللي يدرسها دكتور اخترته ما يطلع منها إلا شعبه. بدونه، جداوله بس تطلع أول.': 'For a course your instructor teaches, only their sections are used. When off, their schedules just rank first.',
+    'شعبك المسجلة تظهر في الجداول حتى لو كانت مقفلة.': 'Your registered sections show up even if they are closed.',
+    'صفرية': 'Required by level',
     'أدوات IU': 'IU Tools',
     'تبديل المظهر': 'Toggle theme',
     'العودة': 'Back',
 
     // landing
-    'مولد الجداول الذكي - الجامعة الإسلامية': 'Smart Schedule Builder - Islamic University',
-    'أداة احترافية لتنظيم الجداول': 'A tool for planning your schedule',
-    'مولد الجداول الذكي': 'Smart Schedule Builder',
+    'مولد الجداول - الجامعة الإسلامية': 'Schedule Builder - Islamic University',
+    'مولد الجداول': 'Schedule Builder',
     'الجامعة الإسلامية': 'Islamic University',
-    'أنشئ جدولك الدراسي المثالي بذكاء اصطناعي متقدم': 'Build your ideal class schedule with advanced AI',
-    'احصل على أفضل جدول يناسب احتياجاتك الأكاديمية': 'Get the schedule that fits your semester best',
     'الطريقة السريعة': 'The fast way',
-    'إضافة كروم — بدون F12 وبدون رفع ملف': 'Chrome extension: no F12, no file upload',
+    'إضافة كروم، بدون F12 وبدون رفع ملف': 'Chrome extension: no F12, no file upload',
     'ثبّت الإضافة مرة واحدة، وبعدها تسحب المواد المطروحة بضغطة زر واحدة وتفتح لك هذه الأداة وبياناتك جاهزة فيها.': 'Install the extension once. One click then fetches the offered courses and opens this tool with your data ready.',
     'نزّل الإضافة وفك الضغط': 'Download the extension and unzip it',
     'افتح': 'Open',
@@ -32,7 +36,7 @@ const EN = {
     'شرح التثبيت': 'How to install',
     'أو تابع الخطوات الثلاث بالأسفل للطريقة اليدوية عبر Console': 'Or follow the three steps below to do it manually from the Console',
     'استخرج بيانات المواد': 'Get the course data',
-    'استخدم السكربت المتقدم لسحب المواد المطروحة من النظام الأكاديمي بشكل تلقائي': 'Use the script to fetch the offered courses from the academic system',
+    'السكربت يسحب المواد المطروحة من النظام الأكاديمي': 'The script fetches the offered courses from the academic system',
     'نسخ السكربت': 'Copy script',
     'تحميل السكربت': 'Download script',
     'طريقة الاستخدام:': 'How to use it:',
@@ -47,8 +51,8 @@ const EN = {
     'اسحب الملف هنا': 'Drop the file here',
     'أو انقر للتصفح': 'or click to browse',
     'JSON فقط': 'JSON only',
-    'اصنع جدولك المثالي': 'Build your schedule',
-    'اختر تفضيلاتك واحصل على أفضل الجداول الممكنة': 'Pick your preferences and get the best possible schedules',
+    'اصنع جدولك': 'Build your schedule',
+    'اختر تفضيلاتك وولد الجداول': 'Pick your preferences and generate',
     'توليد جداول متعددة تلقائياً': 'Many schedules generated for you',
     'تجنب التعارضات الزمنية': 'No time conflicts',
     'تقليل الفراغات بين المحاضرات': 'Shorter breaks between classes',
@@ -74,7 +78,7 @@ const EN = {
     'يرجى رفع ملف المواد أولاً': 'Upload the courses file first',
 
     // builder
-    'بناء الجدول - مولد الجداول الذكي': 'Build schedule - Smart Schedule Builder',
+    'بناء الجدول - مولد الجداول': 'Build schedule - Schedule Builder',
     'بناء الجدول الدراسي': 'Build your schedule',
     'اختر موادك وتفضيلاتك، ثم ولد الجداول': 'Pick your courses and preferences, then generate',
     'اختيار المواد': 'Courses',
@@ -93,7 +97,6 @@ const EN = {
     'تضمين الشعب المغلقة': 'Include closed sections',
     'السماح بالجداول الجزئية': 'Allow partial schedules',
     'إخفاء الجداول المتطابقة في الأوقات': 'Hide schedules with identical times',
-    'الجداول التي لها نفس المواد والأوقات تماماً وتختلف فقط في أرقام الشعب تُعرض مرة واحدة': 'Schedules with the same courses and times that differ only in section numbers are shown once',
     'اختيار أيام الدوام': 'Days',
     'الأحد': 'Sunday',
     'الاثنين': 'Monday',
@@ -104,11 +107,9 @@ const EN = {
     'ابحث عن اسم الدكتور...': 'Search by name...',
     'لا يوجد دكتور بهذا الاسم': 'No instructor by that name',
     'إلزامي: استبعد شعب غير المفضلين': 'Strict: only preferred instructors',
-    'بدون تفعيله تحصل الجداول التي فيها دكاترة مفضلون على أولوية أعلى فقط. مع تفعيله تُستبعد الشعب الأخرى للمواد التي يدرّسها دكتور مفضل.': 'When off, schedules with preferred instructors just rank higher. When on, other sections are excluded for courses a preferred instructor teaches.',
     'الشعب المسجلة مسبقاً': 'Already registered sections',
     'أدخل أرقام الشعب (مفصولة بفواصل)': 'Section numbers, separated by commas',
     'مثال: 3014, 3021, 4061': 'e.g. 3014, 3021, 4061',
-    'الشعب المسجلة تظهر في الجداول حتى لو كانت مغلقة، وتُعامل كأي شعبة مفتوحة — بلا أولوية إضافية، حتى لا تُدفع الجداول الأسوأ للأعلى': 'Registered sections stay in the results even if closed, and are treated like any open section, with no extra priority',
     'توليد الجداول': 'Generate schedules',
     'جارٍ توليد الجداول...': 'Generating schedules...',
     'قد يستغرق الأمر بضع ثوانٍ': 'This can take a few seconds',
@@ -140,9 +141,9 @@ const EN = {
     'يرجى اختيار يوم واحد على الأقل': 'Pick at least one day',
     'هناك مواد إجبارية غير محددة: {list}': 'Required courses not selected: {list}',
     'حدث خطأ أثناء توليد الجداول': 'Something went wrong while generating',
-    'لا توجد شعبة متاحة للمواد الإجبارية: {list} — راجع الأيام المختارة أو الشعب المغلقة': 'No section available for the required courses: {list}. Check the days or closed sections',
+    'لا توجد شعبة متاحة للمواد الإجبارية: {list}. راجع الأيام المختارة أو الشعب المغلقة': 'No section available for the required courses: {list}. Check the days or closed sections',
     'لا يمكن الجمع بين المواد الإجبارية المختارة بدون تعارض': 'The required courses cannot fit together without a conflict',
-    'لا يوجد جدول يضم كل المواد المختارة ضمن نطاق الساعات — جرّب تفعيل "السماح بالجداول الجزئية"': 'No schedule fits all selected courses in this hours range. Try "Allow partial schedules"',
+    'لا يوجد جدول يضم كل المواد المختارة ضمن نطاق الساعات. جرّب تفعيل "السماح بالجداول الجزئية"': 'No schedule fits all selected courses in this hours range. Try "Allow partial schedules"',
     '{n} جدول': '{n} schedules',
     'لا توجد جداول متاحة': 'No schedules found',
     'جرب تعديل خياراتك أو تضمين الشعب المغلقة': 'Try changing your options or including closed sections',
@@ -176,6 +177,9 @@ function readPref(key) {
 function writePref(key, value) {
     try { localStorage.setItem(key, value); } catch (e) { /* storage blocked or full */ }
 }
+
+// Bumped with every release, together with version.json and the ?v= in the pages
+const BUILD = '20261216c';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
@@ -265,4 +269,28 @@ function t(text, vars) {
     });
 
     document.addEventListener('DOMContentLoaded', translateStatic);
+})();
+
+// GitHub Pages lets browsers keep a page for ten minutes. If a newer build is
+// out, open it right away (never while results are on screen).
+(function () {
+    function check() {
+        if (document.querySelector('.schedule-card')) return;
+        fetch('version.json', { cache: 'no-store' })
+            .then(res => (res.ok ? res.json() : null))
+            .then(data => {
+                if (!data || !data.v || data.v === BUILD) return;
+                try {
+                    if (sessionStorage.getItem('sb_updated_to') === data.v) return;
+                    sessionStorage.setItem('sb_updated_to', data.v);
+                } catch (e) { return; }
+                location.replace(location.pathname + '?v=' + encodeURIComponent(data.v));
+            })
+            .catch(() => { /* offline */ });
+    }
+    check();
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') check();
+    });
+    setInterval(check, 5 * 60 * 1000);
 })();
