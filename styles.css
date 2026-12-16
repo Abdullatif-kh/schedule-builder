@@ -1987,3 +1987,80 @@ body {
         font-size: 25px;
     }
 }
+
+/* حالة الشعبة: لون الإطار */
+.session-card {
+    border-width: 3px;
+}
+
+.session-card.is-closed {
+    border-color: #e5484d;
+}
+
+.session-card.is-registered {
+    border-color: #22a95b;
+}
+
+/* مفتاح الألوان */
+.legend {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    padding: 0 6px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+}
+
+.legend span {
+    gap: 9px;
+}
+
+.legend hr {
+    width: 1px;
+    height: 22px;
+    border: none;
+    background: var(--empty-border);
+}
+
+.legend i {
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    border: 3px solid transparent;
+    background: #eeeef0;
+}
+
+:root[data-theme="light"] .legend i {
+    background: #ffffff;
+    border-color: #dedee5;
+}
+
+.legend i.is-practical,
+:root[data-theme="light"] .legend i.is-practical {
+    background: linear-gradient(135deg, #005ce6, #0047b3);
+    border-color: transparent;
+}
+
+.legend i.is-closed,
+:root[data-theme="light"] .legend i.is-closed {
+    border-color: #e5484d;
+}
+
+.legend i.is-registered,
+:root[data-theme="light"] .legend i.is-registered {
+    border-color: #22a95b;
+}
+
+@media (max-width: 720px) {
+    .legend hr {
+        display: none;
+    }
+}
+
+.session-card.is-closed,
+.legend i.is-closed,
+:root[data-theme="light"] .legend i.is-closed {
+    border-style: dashed;
+}

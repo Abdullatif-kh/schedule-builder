@@ -5,6 +5,9 @@
 
 const EN = {
     // shared
+    'مفتوحة وغير مسجلة': 'Open, not registered',
+    'شعبة مغلقة': 'Closed section',
+    'شعبة مسجلة': 'Registered section',
     'العودة إلى الرئيسية': 'Back to home',
     'منظم الجدول': 'Schedule Organizer',
     'منظم الجدول - الجامعة الإسلامية': 'Schedule Organizer - Islamic University',
@@ -42,7 +45,7 @@ const EN = {
     'مدة بريك الغداء': 'How long do you need?',
     'نص ساعة': 'Half an hour',
     '45 دقيقة': '45 minutes',
-    'ساعة كاملة': 'A full hour',
+    'ساعة وزيادة': 'An hour or more',
     'ترتيب حسب': 'Sort by',
     'تقدر تختار أكثر من ترتيب، وأول واحد تضغطه هو الأهم. اضغطه مرة ثانية عشان تلغيه.': 'Tap what matters most first, then the next. Tap again to remove it.',
     'أقل أيام دوام': 'More days off',
@@ -260,7 +263,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217b';
+const BUILD = '20261217c';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

@@ -54,6 +54,12 @@ async function exportScheduleToPNG(scheduleCard, scheduleNumber) {
 
         // The buttons do not belong in the image
         clone.querySelector('.schedule-actions')?.remove();
+        const legend = document.querySelector('.legend');
+        if (legend) {
+            const copy = legend.cloneNode(true);
+            copy.style.padding = '12px 6px 4px';
+            clone.appendChild(copy);
+        }
 
         // Configure html2canvas options - OPTIMIZED FOR SPEED
         const canvas = await html2canvas(clone, {

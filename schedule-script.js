@@ -1774,11 +1774,13 @@ function createWeeklySchedule(units) {
 
         sessions.forEach(session => {
             const section = session.section;
-            let statusChip = '';
+            let status = '', statusLabel = '';
             if (registeredSections.has(section.sectionId)) {
-                statusChip = '<span class="chip chip-registered">' + t('مسجلة') + '</span>';
+                status = ' is-registered';
+                statusLabel = t('شعبة مسجلة');
             } else if (section.status !== 'مفتوحة') {
-                statusChip = '<span class="chip chip-closed">' + t('مغلقة') + '</span>';
+                status = ' is-closed';
+                statusLabel = t('شعبة مغلقة');
             }
 
             const name = normalizeInstructor(section.instructor);
@@ -1788,7 +1790,7 @@ function createWeeklySchedule(units) {
                 : '';
 
             grid += `
-                <div class="session-card${session.type === 'عملي' ? ' is-practical' : ''}">
+                <div class="session-card${session.type === 'عملي' ? ' is-practical' : ''}${status}"${statusLabel ? ` title="${statusLabel}"` : ''}>
                     <div class="session-name">${section.name}</div>
                     <div class="session-time">${convertTo12Hour(session.startTime)} - ${convertTo12Hour(session.endTime)}</div>
                     <div class="session-chips">
@@ -1796,7 +1798,6 @@ function createWeeklySchedule(units) {
                         ${session.room ? `<span class="chip chip-room">${session.room}</span>` : ''}
                         <span class="chip">${section.sectionId}</span>
                         <span class="chip">${section.code}</span>
-                        ${statusChip}
                     </div>
                     ${instructor}
                 </div>
