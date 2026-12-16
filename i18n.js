@@ -5,6 +5,7 @@
 
 const EN = {
     // shared
+    'اسحب الجدول يمين ويسار عشان تشوف كل الأيام': 'Swipe the schedule sideways to see all the days',
     'ضبط جدولك زي خويك': 'Get your schedule sorted like your friend',
     'اختار موادك، ويطلع لك كل جدول ممكن بلا تعارض': 'Pick your courses and get every schedule that fits without a conflict',
     'جرب الأداة': 'Try it',
@@ -330,7 +331,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217k';
+const BUILD = '20261217l';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
