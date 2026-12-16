@@ -5,6 +5,11 @@
 
 const EN = {
     // shared
+    'تخرج · {n} ساعات': 'Project · {n} cr',
+    'غداء': 'lunch',
+    'المجموع': 'total',
+    'صورة': 'Image',
+    'مشاركة الجدول': 'Share schedule',
     'أضفت كل موادك': 'All your courses are added',
     'مشاركة': 'Share',
     'انتسخ رابط الجدول، أرسله لمن تبي': 'Link copied, send it to anyone',
@@ -307,7 +312,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217g';
+const BUILD = '20261217h';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

@@ -2282,3 +2282,68 @@ body {
     max-height: 196px;
     align-content: start;
 }
+
+/* رأس الجدول في سطر واحد */
+.schedule-card-header {
+    gap: 8px 14px;
+    padding: 10px 12px;
+}
+
+.schedule-info {
+    gap: 8px 14px;
+    min-width: 0;
+}
+
+.schedule-info h3 {
+    font-size: 14px;
+    padding: 7px 12px;
+}
+
+.schedule-stats {
+    gap: 4px 14px;
+    align-items: baseline;
+}
+
+.stat {
+    gap: 5px;
+}
+
+.stat b {
+    font-size: 19px;
+}
+
+.stat.is-project {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    white-space: nowrap;
+}
+
+.stat.is-project svg {
+    width: 15px;
+    height: 15px;
+}
+
+.share-schedule-btn,
+.copy-schedule-btn,
+.export-schedule-btn {
+    min-height: 34px;
+    padding: 6px 10px;
+    gap: 6px;
+    font-size: 12.5px;
+}
+
+.share-schedule-btn {
+    width: 34px;
+    padding: 0;
+}
+
+@media (min-width: 1100px) {
+    .schedule-card-header,
+    .schedule-info,
+    .schedule-stats,
+    .schedule-actions {
+        flex-wrap: nowrap;
+    }
+}

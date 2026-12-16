@@ -1837,6 +1837,8 @@ function formatDuration(minutes) {
     return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
+const CAP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg>';
+
 function createScheduleCard(schedule, index) {
     const card = document.createElement('div');
     card.className = 'schedule-card';
@@ -1863,17 +1865,16 @@ function createScheduleCard(schedule, index) {
     const projects = units
         .map(unit => unit.theoretical || unit.practical)
         .filter(isProject)
-        .map(section => `<span class="stat is-project">${t('{name} · {n} ساعات', {name: section.name, n: parseInt(section.creditHours) || 0})}</span>`)
+        .map(section => `<span class="stat is-project" title="${section.name}">${CAP_ICON}${t('تخرج · {n} ساعات', {n: parseInt(section.creditHours) || 0})}</span>`)
         .join('');
 
     const stats = [
         stat(units.length, 'مواد'),
         stat(totalCredits, 'ساعة'),
-        daysUsed > 0 ? stat(daysUsed, 'أيام دوام') : '',
         daysUsed > 0 ? stat(formatDuration(spanMinutes - totalGapMinutes), 'ساعات دوام') : '',
         totalGapMinutes > 0 ? stat(formatDuration(totalGapMinutes), 'بريكات', ' is-accent') : '',
-        totalGapMinutes > 0 ? stat(formatDuration(spanMinutes), 'المجموع مع البريكات') : '',
-        DOM.lunchMode.value !== 'off' && daysUsed > 0 ? stat(`${schedule.lunchDays}/${daysUsed}`, 'أيام فيها غداء') : '',
+        totalGapMinutes > 0 ? stat(formatDuration(spanMinutes), 'المجموع') : '',
+        DOM.lunchMode.value !== 'off' && daysUsed > 0 ? stat(`${schedule.lunchDays}/${daysUsed}`, 'غداء') : '',
         projects
     ].join('');
 
@@ -1884,27 +1885,26 @@ function createScheduleCard(schedule, index) {
                 <div class="schedule-stats">${stats}</div>
             </div>
             <div class="schedule-actions">
-            <button type="button" class="btn share-schedule-btn">
+            <button type="button" class="btn share-schedule-btn" title="${t('مشاركة الجدول')}" aria-label="${t('مشاركة الجدول')}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path>
                     <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path>
                 </svg>
-                ${t('مشاركة')}
             </button>
-            <button type="button" class="btn copy-schedule-btn">
+            <button type="button" class="btn copy-schedule-btn" title="${t('نسخ كـ JSON')}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="9" y="9" width="13" height="13" rx="3"></rect>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                 </svg>
-                ${t('نسخ كـ JSON')}
+                JSON
             </button>
-            <button class="btn export-schedule-btn" data-schedule-number="${index}">
+            <button class="btn export-schedule-btn" data-schedule-number="${index}" title="${t('تحميل كصورة')}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
                     <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
-                ${t('تحميل كصورة')}
+                ${t('صورة')}
             </button>
             </div>
         </div>
