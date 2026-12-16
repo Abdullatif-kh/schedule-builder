@@ -50,7 +50,7 @@ const EN = {
     'فتح موقع الجامعة': 'Open the university site',
     'تم النسخ': 'Copied',
     'انسخ هذا الرابط': 'Copy this link',
-    'أوقات أنا مشغول فيها': 'Times I’m busy',
+    'أوقات أنا مشغول فيها (ما أبغى محاضرات فيها)': 'Times I’m busy (no classes then)',
     'مثل دوام أو مشوار. ما راح يطلع لك أي جدول فيه محاضرة بهذي الأوقات.': 'Like work or an errand. You won’t get any schedule with a class at these times.',
     'اليوم': 'Day',
     'كل الأيام': 'Every day',
@@ -331,7 +331,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217l';
+const BUILD = '20261217m';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
