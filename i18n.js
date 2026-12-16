@@ -5,6 +5,21 @@
 
 const EN = {
     // shared
+    'تحديث المواد تلقائياً': 'Refresh courses automatically',
+    'كل فترة تختارها، الإضافة تسحب المواد من موقع الجامعة وتحدث لك المفتوح والمقفل. موادك وخياراتك ما تتغير. يشتغل وهذي الصفحة قدامك، وأنت مسجل دخولك في موقع الجامعة.': 'As often as you choose, the extension reads the courses from the university site and updates what is open or closed. Your courses and options don’t change. It runs while this page is in front of you and you are signed in.',
+    'كل دقيقة': 'Every minute',
+    'كل دقيقتين': 'Every 2 minutes',
+    'كل 3 دقائق': 'Every 3 minutes',
+    'كل 5 دقائق': 'Every 5 minutes',
+    'كل 10 دقائق': 'Every 10 minutes',
+    'التحديث التلقائي يحتاج الإضافة، بآخر نسخة منها': 'Automatic refresh needs the extension, on its latest version',
+    'آخر تحديث {time}': 'Last updated {time}',
+    'وقف التحديث لأن دخولك في موقع الجامعة انتهى. سجل دخولك وشغله من جديد.': 'Stopped because you were signed out of the university site. Sign in and turn it on again.',
+    'متوقف ما دام النظام الأكاديمي مفتوح عندك. يكمل لما تقفله.': 'Paused while the academic system is open. It continues when you close it.',
+    'ما قدرنا نحدث هالمرة، بنجرب بعد شوي.': 'Could not refresh this time, we will try again shortly.',
+    'انفتحت: {list}': 'Now open: {list}',
+    'انقفلت: {list}': 'Now closed: {list}',
+    'فيه شعب جديدة، اضغط «توليد الجداول»': 'There are new sections, press “Generate schedules”',
     'تخرج · {n} ساعات': 'Project · {n} cr',
     'غداء': 'lunch',
     'المجموع': 'total',
@@ -312,7 +327,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217h';
+const BUILD = '20261217i';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
@@ -328,7 +343,7 @@ function t(text, vars) {
     // Containers the page scripts fill in themselves (already through t())
     const DYNAMIC = '#resultsCount, #loadMoreHint, #fileName, #fileSize, #toastMessage, #coursesList, ' +
         '#instructorsList, #schedulesGrid, #preferredInstructorsDisplay, #registeredSectionsDisplay, ' +
-        '#scriptCode, #pinLabel, #registeredList, #registeredCourse, #registeredOptions, #busyList, #busyFrom, #busyTo, #importModal, script, .lang-toggle';
+        '#scriptCode, #pinLabel, #registeredList, #registeredCourse, #registeredOptions, #busyList, #busyFrom, #busyTo, #importModal, #autoStatus, script, .lang-toggle';
     const textOrigins = new WeakMap();
     const attrOrigins = new WeakMap();
     let titleOrigin = null;

@@ -2347,3 +2347,22 @@ body {
         flex-wrap: nowrap;
     }
 }
+
+/* التحديث التلقائي */
+.auto-row {
+    display: grid;
+    gap: 6px;
+}
+
+.auto-row[hidden] {
+    display: none;
+}
+
+#autoStatus {
+    margin: 0;
+    padding: 0 4px;
+}
+
+#autoStatus:empty {
+    display: none;
+}

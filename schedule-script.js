@@ -180,6 +180,7 @@ function loadCourseData(storedData) {
         setupRegisteredPicker();
         setupBusyTimes();
         setupEventListeners();
+        setupAutoRefresh();
         restoreChoices();
         selectForNewData(rawData);
         applyScrapedRegisteredSections(rawData);
@@ -291,7 +292,7 @@ function selectForNewData(rawData) {
     zeroCourses = new Set(codes.filter(code => zero.includes(codeKey(code))));
     setupCourseSelection();
 
-    const stamp = JSON.stringify([rawData.generatedAt || '', codes, [...zeroCourses]]);
+    const stamp = JSON.stringify([codes, [...zeroCourses]]);
     if (!isPinned() && readPref('sb_data_stamp') !== stamp) {
         selectedCourses = new Set(codes);
         mandatoryCourses = new Set(zeroCourses);
@@ -805,7 +806,7 @@ function applyScrapedRegisteredSections(rawData) {
     }
     if (scraped.length === 0) return;
 
-    const stamp = JSON.stringify([rawData.generatedAt || '', scraped]);
+    const stamp = JSON.stringify(scraped);
     if (readPref('sb_registered_stamp') === stamp) return;
     writePref('sb_registered_stamp', stamp);
     if (isPinned() && registeredSections.size > 0) return;
@@ -942,6 +943,128 @@ function unitHitsBusyTime(unit, busy) {
     return getUnitSessions(unit).some(session => busy.some(b =>
         (b.day === 0 || b.day === session.day) &&
         timeToMinutes(session.startTime) < b.to && b.from < timeToMinutes(session.endTime)));
+}
+
+// ===============================================
+// AUTOMATIC REFRESH
+// The extension reads the offered courses in the background; here we only keep
+// the time and put the new open/closed state into what is already on screen.
+// Nothing the student chose is touched.
+// ===============================================
+let autoTimer = null;
+let autoNote = null;
+
+function setAutoNote(note) {
+    autoNote = note;
+    document.getElementById('autoStatus').textContent = note ? t(note.text, note.vars) : '';
+}
+
+function setupAutoRefresh() {
+    const toggle = document.getElementById('autoRefresh');
+    const every = document.getElementById('autoEvery');
+    const row = document.getElementById('autoRow');
+
+    const schedule = () => {
+        clearInterval(autoTimer);
+        row.hidden = !toggle.checked;
+        if (!toggle.checked) {
+            setAutoNote(null);
+            return;
+        }
+        autoTimer = setInterval(() => {
+            if (document.visibilityState === 'visible') window.dispatchEvent(new CustomEvent('sb:auto-refresh'));
+        }, Number(every.value) * 60 * 1000);
+    };
+
+    toggle.checked = readPref('sb_auto') === '1';
+    if (['1', '2', '3', '5', '10'].includes(readPref('sb_auto_every'))) every.value = readPref('sb_auto_every');
+    schedule();
+
+    toggle.addEventListener('change', () => {
+        if (toggle.checked && document.documentElement.dataset.iuExtension !== '2') {
+            toggle.checked = false;
+            showToast(t('التحديث التلقائي يحتاج الإضافة، بآخر نسخة منها'), 'error');
+            return;
+        }
+        writePref('sb_auto', toggle.checked ? '1' : '0');
+        setAutoNote(null);
+        schedule();
+    });
+    every.addEventListener('change', () => {
+        writePref('sb_auto_every', every.value);
+        schedule();
+    });
+
+    window.addEventListener('sb:refreshed', () => {
+        const reason = document.documentElement.dataset.iuRefresh;
+        if (reason === 'ok') {
+            applyFreshSections(sessionStorage.getItem('courseData'));
+            const now = new Date();
+            setAutoNote({ text: 'آخر تحديث {time}', vars: { time: clockLabel(now.getHours() * 60 + now.getMinutes()) } });
+        } else if (reason === 'signedOut') {
+            toggle.checked = false;
+            writePref('sb_auto', '0');
+            schedule();
+            row.hidden = false;
+            setAutoNote({ text: 'وقف التحديث لأن دخولك في موقع الجامعة انتهى. سجل دخولك وشغله من جديد.' });
+        } else if (reason === 'portalOpen') {
+            setAutoNote({ text: 'متوقف ما دام النظام الأكاديمي مفتوح عندك. يكمل لما تقفله.' });
+        } else if (reason !== 'busy') {
+            setAutoNote({ text: 'ما قدرنا نحدث هالمرة، بنجرب بعد شوي.' });
+        }
+    });
+    window.addEventListener('sb:lang', () => setAutoNote(autoNote));
+}
+
+function applyFreshSections(text) {
+    let raw = null;
+    try { raw = JSON.parse(text); } catch (e) { return; }
+    if (!raw || !Array.isArray(raw.courses) || raw.courses.length === 0) return;
+
+    const before = new Map(coursesData.courses.map(section => [sectionKey(section), section.status]));
+    coursesData = decodeCoursesData(raw);
+    setupCourseUnits();
+    writePref('courseData', text);
+
+    const opened = [], closed = [];
+    let added = 0;
+    coursesData.courses.forEach(section => {
+        const was = before.get(sectionKey(section));
+        if (was === undefined) { added++; return; }
+        if (was === section.status) return;
+        (section.status === 'مفتوحة' ? opened : closed).push(section);
+    });
+    if (!opened.length && !closed.length && !added && before.size === coursesData.courses.length) return;
+
+    // Redraw the lists from the new data, with the same choices ticked
+    selectedCourses = new Set([...selectedCourses].filter(code => courseUnits[code]));
+    mandatoryCourses = new Set([...mandatoryCourses].filter(code => selectedCourses.has(code)));
+    setupCourseSelection();
+    setupInstructorSelection();
+    syncSelectionInputs();
+    filterInstructorList();
+    renderRegistered();
+
+    if (lastSchedules.length > 0 && DOM.resultsSection.style.display !== 'none') {
+        const fresh = new Map(coursesData.courses.map(section => [sectionKey(section), section.status]));
+        lastSchedules.forEach(schedule => {
+            schedule.units.forEach(unit => {
+                [unit.theoretical, unit.practical].forEach(section => {
+                    if (section && fresh.has(sectionKey(section))) section.status = fresh.get(sectionKey(section));
+                });
+            });
+            schedule.closed = schedule.units.reduce((n, unit) => n +
+                [unit.theoretical, unit.practical].filter(x => x && !isSectionAvailable(x)).length, 0);
+        });
+        const y = window.scrollY;
+        renderSchedules();
+        window.scrollTo(0, y);
+    }
+
+    const list = sections => sections.slice(0, 3).map(x => `${x.name} ${x.sectionId}`).join('، ');
+    if (opened.length) showToast(t('انفتحت: {list}', {list: list(opened)}), 'success');
+    else if (closed.length) showToast(t('انقفلت: {list}', {list: list(closed)}), 'info');
+    else if (added) showToast(t('فيه شعب جديدة، اضغط «توليد الجداول»'), 'info');
 }
 
 // ===============================================
