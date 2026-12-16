@@ -74,7 +74,6 @@ body {
     font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
     color: var(--text);
     background: radial-gradient(120% 55% at 0% 100%, var(--glow), transparent 70%) fixed, var(--bg);
-    direction: rtl;
     line-height: 1.6;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
@@ -274,7 +273,7 @@ body {
 .instructions-list li {
     counter-increment: instruction-counter;
     position: relative;
-    padding-right: 32px;
+    padding-inline-start: 32px;
     color: var(--muted);
     font-size: 13px;
     min-height: 23px;
@@ -288,7 +287,7 @@ body {
 .instructions-list li::before {
     content: counter(instruction-counter);
     position: absolute;
-    right: 0;
+    inset-inline-start: 0;
     top: 0;
     width: 23px;
     height: 23px;
@@ -701,6 +700,10 @@ input[type="checkbox"] {
     align-items: center;
 }
 
+[dir="ltr"] .range-separator {
+    transform: scaleX(-1);
+}
+
 .range-separator {
     color: var(--muted);
 }
@@ -774,7 +777,7 @@ input[type="checkbox"] {
     align-items: center;
     gap: 8px;
     margin-top: 6px;
-    padding-right: 26px;
+    padding-inline-start: 26px;
     color: var(--muted);
     font-size: 12px;
     cursor: pointer;

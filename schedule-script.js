@@ -77,7 +77,8 @@ const DOM = {
 const EXTENSION_DATA_TIMEOUT = 2500;
 
 function init() {
-    const storedData = sessionStorage.getItem('courseData');
+    // This tab's data first, then what was saved from an earlier visit
+    const storedData = sessionStorage.getItem('courseData') || readPref('courseData');
 
     if (storedData) {
         loadCourseData(storedData);
@@ -104,7 +105,7 @@ function init() {
         if (settled) return;
         settled = true;
         window.removeEventListener('sb:extension-data', onExtensionData);
-        showToast('لم يتم العثور على بيانات المواد', 'error');
+        showToast(t('لم يتم العثور على بيانات المواد'), 'error');
         setTimeout(() => {
             window.location.href = 'index.html';
         }, 1500);
@@ -122,17 +123,94 @@ function loadCourseData(storedData) {
         setupCourseSelection();
         setupInstructorSelection();
         setupEventListeners();
+        restoreChoices();
         applyScrapedRegisteredSections(rawData);
+        writePref('courseData', storedData);
 
-        showToast('تم تحميل البيانات بنجاح', 'success');
+        showToast(t('تم تحميل البيانات بنجاح'), 'success');
     } catch (error) {
         console.error('Error loading data:', error);
-        showToast('خطأ في تحميل البيانات', 'error');
+        showToast(t('خطأ في تحميل البيانات'), 'error');
         setTimeout(() => {
             window.location.href = 'index.html';
         }, 2000);
     }
 }
+
+// ===============================================
+// SAVED CHOICES
+// Everything the student picked survives a reload or a closed tab.
+// ===============================================
+const CHOICES_KEY = 'sb_choices';
+const SAVED_FIELDS = ['minCredits', 'maxCredits', 'maxResults', 'registeredSectionsInput', 'sortMode'];
+const SAVED_CHECKS = ['includeClosedSections', 'allowPartialSchedules', 'hideIdenticalTimes', 'strictInstructors',
+    'day_1', 'day_2', 'day_3', 'day_4', 'day_5'];
+
+function saveChoices() {
+    const choices = {
+        courses: [...selectedCourses],
+        mandatory: [...mandatoryCourses],
+        instructors: [...preferredInstructors],
+        fields: {},
+        checks: {}
+    };
+    SAVED_FIELDS.forEach(id => { choices.fields[id] = document.getElementById(id).value; });
+    SAVED_CHECKS.forEach(id => { choices.checks[id] = document.getElementById(id).checked; });
+    writePref(CHOICES_KEY, JSON.stringify(choices));
+}
+
+function restoreChoices() {
+    let choices = null;
+    try { choices = JSON.parse(readPref(CHOICES_KEY)); } catch (e) { /* start clean */ }
+    if (!choices) return;
+
+    const list = value => (Array.isArray(value) ? value : []);
+    selectedCourses = new Set(list(choices.courses).filter(code => courseUnits[code]));
+    mandatoryCourses = new Set(list(choices.mandatory).filter(code => selectedCourses.has(code)));
+    preferredInstructors = new Set(list(choices.instructors).filter(name => instructorIndex.has(name)));
+
+    SAVED_FIELDS.forEach(id => {
+        const value = choices.fields && choices.fields[id];
+        if (typeof value === 'string') document.getElementById(id).value = value;
+    });
+    SAVED_CHECKS.forEach(id => {
+        const value = choices.checks && choices.checks[id];
+        if (typeof value === 'boolean') document.getElementById(id).checked = value;
+    });
+
+    syncSelectionInputs();
+    updatePreferredInstructorsDisplay();
+    updateRegisteredSections();
+}
+
+function syncSelectionInputs() {
+    Object.keys(courseUnits).forEach(code => {
+        const course = document.getElementById(`course_${code}`);
+        if (!course) return;
+        course.checked = selectedCourses.has(code);
+        document.getElementById(`mandatory_${code}`).checked = mandatoryCourses.has(code);
+    });
+    Array.from(instructorIndex.entries())
+        .forEach(([key]) => {
+            const item = Array.from(DOM.instructorsList.querySelectorAll('.instructor-item'))
+                .find(el => el.dataset.instructorName === key);
+            if (item) item.querySelector('input').checked = preferredInstructors.has(key);
+        });
+}
+
+// Redraw what this script renders itself when the language changes
+window.addEventListener('sb:lang', () => {
+    if (!coursesData) return;
+    setupCourseSelection();
+    setupInstructorSelection();
+    syncSelectionInputs();
+    filterInstructorList();
+    updateRegisteredSectionsDisplay();
+    if (DOM.resultsSection.style.display !== 'none') {
+        if (lastSchedules.length > 0) renderSchedules();
+        else DOM.resultsSection.style.display = 'none';
+    }
+});
 
 // ===============================================
 // TEXT DECODING UTILITIES
@@ -298,7 +376,7 @@ function setupInstructorSelection() {
 
     if (instructorIndex.size === 0) {
         DOM.instructorsList.innerHTML =
-            '<p class="form-hint">لا توجد أسماء دكاترة في ملف المواد</p>';
+            '<p class="form-hint">' + t('لا توجد أسماء دكاترة في ملف المواد') + '</p>';
         return;
     }
 
@@ -322,7 +400,7 @@ function setupInstructorSelection() {
             <input type="checkbox" id="${inputId}">
             <label for="${inputId}">
                 ${info.display}
-                <span class="instructor-meta">${info.sectionCount} شعبة | ${courseList}</span>
+                <span class="instructor-meta">${t('{n} شعبة', {n: info.sectionCount})} | ${courseList}</span>
             </label>
         `;
 
@@ -407,12 +485,12 @@ function setupCourseSelection() {
                     <input type="checkbox" id="course_${code}" value="${code}">
                     <label for="course_${code}">
                         ${courseName}
-                        <span class="course-meta"><span class="course-code">${code}</span> · ${typeLabel} · ${credits} ساعات · ${totalSections} شعب</span>
+                        <span class="course-meta"><span class="course-code">${code}</span> · ${t(typeLabel)} · ${t('{n} ساعات', {n: credits})} · ${t('{n} شعب', {n: totalSections})}</span>
                     </label>
                 </div>
                 <label class="course-mandatory">
                     <input type="checkbox" id="mandatory_${code}" value="${code}">
-                    إجبارية في كل جدول
+                    ${t('إجبارية في كل جدول')}
                 </label>
             `;
 
@@ -448,6 +526,14 @@ function setupEventListeners() {
 
     // Generate button
     DOM.generateBtn.addEventListener('click', generateSchedules);
+
+    // Registered after the handlers above, so the state is already updated
+    const panel = document.querySelector('.controls-panel');
+    panel.addEventListener('change', saveChoices);
+    panel.addEventListener('input', saveChoices);
+    DOM.sortMode.addEventListener('change', saveChoices);
+    DOM.selectAllBtn.addEventListener('click', saveChoices);
+    DOM.deselectAllBtn.addEventListener('click', saveChoices);
 }
 
 // ===============================================
@@ -483,7 +569,7 @@ function selectAllCourses() {
         selectedCourses.add(courseCode);
         document.getElementById(`course_${courseCode}`).checked = true;
     });
-    showToast('تم تحديد جميع المواد', 'success');
+    showToast(t('تم تحديد جميع المواد'), 'success');
 }
 
 function deselectAllCourses() {
@@ -493,7 +579,7 @@ function deselectAllCourses() {
         document.getElementById(`course_${courseCode}`).checked = false;
         document.getElementById(`mandatory_${courseCode}`).checked = false;
     });
-    showToast('تم إلغاء تحديد جميع المواد', 'success');
+    showToast(t('تم إلغاء تحديد جميع المواد'), 'success');
 }
 
 // ===============================================
@@ -509,7 +595,7 @@ function applyScrapedRegisteredSections(rawData) {
     DOM.registeredSectionsInput.value = scraped.join(', ');
     updateRegisteredSections();
 
-    showToast(`تم جلب ${scraped.length} شعبة مسجلة تلقائياً`, 'info');
+    showToast(t('تم جلب {n} شعبة مسجلة تلقائياً', {n: scraped.length}), 'info');
 }
 
 function updateRegisteredSections() {
@@ -548,7 +634,7 @@ function updateRegisteredSectionsDisplay() {
         html += `<span class="picked-chip">${section.code} - ${section.sectionId}</span>`;
     });
     if (invalidSections.length > 0) {
-        html += `<span class="picked-missing">شعب غير موجودة: ${invalidSections.join(', ')}</span>`;
+        html += `<span class="picked-missing">${t('شعب غير موجودة: {list}', {list: invalidSections.join(', ')})}</span>`;
     }
     html += '</div>';
     display.innerHTML = html;
@@ -570,13 +656,13 @@ function convertTo12Hour(time24) {
     const [hours, minutes] = time24.split(':').map(Number);
     
     if (hours === 0) {
-        return `12:${String(minutes).padStart(2, '0')} ص`;
+        return `12:${String(minutes).padStart(2, '0')} ${t('ص')}`;
     } else if (hours === 12) {
-        return `12:${String(minutes).padStart(2, '0')} م`;
+        return `12:${String(minutes).padStart(2, '0')} ${t('م')}`;
     } else if (hours < 12) {
-        return `${hours}:${String(minutes).padStart(2, '0')} ص`;
+        return `${hours}:${String(minutes).padStart(2, '0')} ${t('ص')}`;
     } else {
-        return `${hours - 12}:${String(minutes).padStart(2, '0')} م`;
+        return `${hours - 12}:${String(minutes).padStart(2, '0')} ${t('م')}`;
     }
 }
 
@@ -787,13 +873,13 @@ function calculateDailyGaps(units) {
 function generateSchedules() {
     // Validation
     if (selectedCourses.size === 0) {
-        showToast('يرجى اختيار مادة واحدة على الأقل', 'error');
+        showToast(t('يرجى اختيار مادة واحدة على الأقل'), 'error');
         return;
     }
     
     const selectedDays = getSelectedDays();
     if (selectedDays.length === 0) {
-        showToast('يرجى اختيار يوم واحد على الأقل', 'error');
+        showToast(t('يرجى اختيار يوم واحد على الأقل'), 'error');
         return;
     }
     
@@ -807,7 +893,7 @@ function generateSchedules() {
         });
         
         if (missingMandatory.length > 0) {
-            showToast(`هناك مواد إجبارية غير محددة: ${missingMandatory.join(', ')}`, 'error');
+            showToast(t('هناك مواد إجبارية غير محددة: {list}', {list: missingMandatory.join(', ')}), 'error');
             return;
         }
     }
@@ -823,7 +909,7 @@ function generateSchedules() {
             displayResults(schedules);
         } catch (error) {
             console.error('Error generating schedules:', error);
-            showToast('حدث خطأ أثناء توليد الجداول', 'error');
+            showToast(t('حدث خطأ أثناء توليد الجداول'), 'error');
             DOM.loadingState.style.display = 'none';
         }
     }, 100);
@@ -929,7 +1015,7 @@ function generateAllSchedulesComprehensive() {
         .map(option => option.code);
 
     if (blockedMandatory.length > 0) {
-        lastGenerationIssue = `لا توجد شعبة متاحة للمواد الإجبارية: ${blockedMandatory.join('، ')} — راجع الأيام المختارة أو الشعب المغلقة`;
+        lastGenerationIssue = t('لا توجد شعبة متاحة للمواد الإجبارية: {list} — راجع الأيام المختارة أو الشعب المغلقة', {list: blockedMandatory.join('، ')});
         console.log(lastGenerationIssue);
         return [];
     }
@@ -1019,7 +1105,7 @@ function generateAllSchedulesComprehensive() {
     const mandatorySchedules = generateMandatoryCombinations(mandatoryOptions, maxCredits);
 
     if (mandatorySchedules.length === 0) {
-        lastGenerationIssue = 'لا يمكن الجمع بين المواد الإجبارية المختارة بدون تعارض';
+        lastGenerationIssue = t('لا يمكن الجمع بين المواد الإجبارية المختارة بدون تعارض');
         console.log(lastGenerationIssue);
         return [];
     }
@@ -1035,7 +1121,7 @@ function generateAllSchedulesComprehensive() {
     console.log(`Generated ${allSchedules.length} unique schedules in ${(endTime - startTime).toFixed(2)}ms`);
 
     if (allSchedules.length === 0 && !allowPartialSchedules) {
-        lastGenerationIssue = 'لا يوجد جدول يضم كل المواد المختارة ضمن نطاق الساعات — جرّب تفعيل "السماح بالجداول الجزئية"';
+        lastGenerationIssue = t('لا يوجد جدول يضم كل المواد المختارة ضمن نطاق الساعات — جرّب تفعيل "السماح بالجداول الجزئية"');
     }
 
     return allSchedules;
@@ -1113,7 +1199,7 @@ function displayResults(schedules) {
     if (schedules.length === 0) {
         DOM.resultsSection.style.display = 'block';
         DOM.loadMoreContainer.style.display = 'none';
-        DOM.resultsCount.textContent = '0 جدول';
+        DOM.resultsCount.textContent = t('{n} جدول', {n: 0});
         DOM.schedulesGrid.innerHTML = `
             <div class="glass-card empty-results">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -1121,8 +1207,8 @@ function displayResults(schedules) {
                     <line x1="12" y1="8" x2="12" y2="12"></line>
                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
                 </svg>
-                <h2>لا توجد جداول متاحة</h2>
-                <p>${lastGenerationIssue || 'جرب تعديل خياراتك أو تضمين الشعب المغلقة'}</p>
+                <h2>${t('لا توجد جداول متاحة')}</h2>
+                <p>${lastGenerationIssue || t('جرب تعديل خياراتك أو تضمين الشعب المغلقة')}</p>
             </div>
         `;
         return;
@@ -1133,7 +1219,7 @@ function displayResults(schedules) {
     // Scroll to results
     DOM.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-    showToast(`تم توليد ${schedules.length} جدول بنجاح`, 'success');
+    showToast(t('تم توليد {n} جدول بنجاح', {n: schedules.length}), 'success');
 }
 
 // Sort and render from scratch. Called on generation and whenever the sort
@@ -1142,7 +1228,7 @@ function renderSchedules() {
     lastSchedules = sortSchedules(lastSchedules, DOM.sortMode.value);
 
     DOM.resultsSection.style.display = 'block';
-    DOM.resultsCount.textContent = `${lastSchedules.length} جدول`;
+    DOM.resultsCount.textContent = t('{n} جدول', {n: lastSchedules.length});
     DOM.schedulesGrid.innerHTML = '';
     renderedCount = 0;
 
@@ -1165,7 +1251,7 @@ function renderNextBatch() {
     const remaining = lastSchedules.length - renderedCount;
     DOM.loadMoreContainer.style.display = remaining > 0 ? 'block' : 'none';
     DOM.loadMoreHint.textContent = remaining > 0
-        ? `معروض ${renderedCount} من ${lastSchedules.length} جدول`
+        ? t('معروض {a} من {b} جدول', {a: renderedCount, b: lastSchedules.length})
         : '';
 }
 
@@ -1191,7 +1277,7 @@ function createScheduleCard(schedule, index) {
     });
 
     const stat = (value, label, extra = '') =>
-        `<span class="stat${extra}"><b>${value}</b>${label}</span>`;
+        `<span class="stat${extra}"><b>${value}</b>${t(label)}</span>`;
 
     const stats = [
         stat(units.length, 'مواد'),
@@ -1204,7 +1290,7 @@ function createScheduleCard(schedule, index) {
     card.innerHTML = `
         <div class="schedule-card-header">
             <div class="schedule-info">
-                <h3>الجدول ${index}</h3>
+                <h3>${t('الجدول {n}', {n: index})}</h3>
                 <div class="schedule-stats">${stats}</div>
             </div>
             <button class="btn export-schedule-btn" data-schedule-number="${index}">
@@ -1213,7 +1299,7 @@ function createScheduleCard(schedule, index) {
                     <polyline points="7 10 12 15 17 10"></polyline>
                     <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
-                تحميل كصورة
+                ${t('تحميل كصورة')}
             </button>
         </div>
         <div class="schedule-table">
@@ -1242,7 +1328,7 @@ function createWeeklySchedule(units) {
     });
 
     const dailyGaps = calculateDailyGaps(units);
-    const star = '<svg viewBox="0 0 24 24" fill="currentColor" aria-label="دكتور مفضل"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>';
+    const star = `<svg viewBox="0 0 24 24" fill="currentColor" aria-label="${t('دكتور مفضل')}"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>`;
 
     let grid = '<div class="weekly-grid">';
 
@@ -1252,26 +1338,26 @@ function createWeeklySchedule(units) {
 
         grid += `
             <div class="day-column${sessions.length === 0 ? ' is-off' : ''}">
-                <div class="day-header">${dayMapping[dayIndex]}</div>
+                <div class="day-header">${t(dayMapping[dayIndex])}</div>
         `;
 
         if (sessions.length === 0) {
-            grid += '<div class="no-sessions">يوم راحة</div>';
+            grid += '<div class="no-sessions">' + t('يوم راحة') + '</div>';
         }
 
         sessions.forEach(session => {
             const section = session.section;
             let statusChip = '';
             if (registeredSections.has(section.sectionId)) {
-                statusChip = '<span class="chip chip-registered">مسجلة</span>';
+                statusChip = '<span class="chip chip-registered">' + t('مسجلة') + '</span>';
             } else if (section.status !== 'مفتوحة') {
-                statusChip = '<span class="chip chip-closed">مغلقة</span>';
+                statusChip = '<span class="chip chip-closed">' + t('مغلقة') + '</span>';
             }
 
             const name = normalizeInstructor(section.instructor);
             const preferred = isPreferredInstructor(section.instructor);
             const instructor = name
-                ? `<div class="session-instructor${preferred ? ' is-preferred' : ''}">د. ${name}${preferred ? star : ''}</div>`
+                ? `<div class="session-instructor${preferred ? ' is-preferred' : ''}">${t('د. {name}', {name})}${preferred ? star : ''}</div>`
                 : '';
 
             grid += `
@@ -1290,7 +1376,7 @@ function createWeeklySchedule(units) {
 
             const gapAfter = gaps.find(gap => gap.afterTime === session.endTime);
             if (gapAfter) {
-                grid += `<div class="gap-indicator">بريك ${formatDuration(gapAfter.gapMinutes)}</div>`;
+                grid += `<div class="gap-indicator">${t('بريك {d}', {d: formatDuration(gapAfter.gapMinutes)})}</div>`;
             }
         });
 

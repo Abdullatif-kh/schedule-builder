@@ -1,0 +1,268 @@
+// Arabic / English for the whole site. The Arabic text is the key: markup and
+// scripts are written in Arabic, and t() returns it as is or translated.
+// Theme and language live in localStorage; the IUM Extension writes the same
+// keys (see bridge.js) so the site opens the way the extension is set.
+
+const EN = {
+    // shared
+    'أدوات IU': 'IU Tools',
+    'تبديل المظهر': 'Toggle theme',
+    'العودة': 'Back',
+
+    // landing
+    'مولد الجداول الذكي - الجامعة الإسلامية': 'Smart Schedule Builder - Islamic University',
+    'أداة احترافية لتنظيم الجداول': 'A tool for planning your schedule',
+    'مولد الجداول الذكي': 'Smart Schedule Builder',
+    'الجامعة الإسلامية': 'Islamic University',
+    'أنشئ جدولك الدراسي المثالي بذكاء اصطناعي متقدم': 'Build your ideal class schedule with advanced AI',
+    'احصل على أفضل جدول يناسب احتياجاتك الأكاديمية': 'Get the schedule that fits your semester best',
+    'الطريقة السريعة': 'The fast way',
+    'إضافة كروم — بدون F12 وبدون رفع ملف': 'Chrome extension: no F12, no file upload',
+    'ثبّت الإضافة مرة واحدة، وبعدها تسحب المواد المطروحة بضغطة زر واحدة وتفتح لك هذه الأداة وبياناتك جاهزة فيها.': 'Install the extension once. One click then fetches the offered courses and opens this tool with your data ready.',
+    'نزّل الإضافة وفك الضغط': 'Download the extension and unzip it',
+    'افتح': 'Open',
+    'فعّل': 'Turn on',
+    'وضع المطوّر': 'Developer mode',
+    'اضغط': 'Click',
+    'تحميل غير مُحزَّمة': 'Load unpacked',
+    'واختر المجلد اللي فكيته': 'and pick the folder you unzipped',
+    'افتح صفحة المقررات المطروحة واضغط أيقونة الإضافة ←': 'Open the offered courses page, click the extension icon →',
+    'ابدأ السحب': 'Start',
+    'تحميل الإضافة': 'Download the extension',
+    'شرح التثبيت': 'How to install',
+    'أو تابع الخطوات الثلاث بالأسفل للطريقة اليدوية عبر Console': 'Or follow the three steps below to do it manually from the Console',
+    'استخرج بيانات المواد': 'Get the course data',
+    'استخدم السكربت المتقدم لسحب المواد المطروحة من النظام الأكاديمي بشكل تلقائي': 'Use the script to fetch the offered courses from the academic system',
+    'نسخ السكربت': 'Copy script',
+    'تحميل السكربت': 'Download script',
+    'طريقة الاستخدام:': 'How to use it:',
+    'انتقل إلى موقع الجامعة ← النظام الأكاديمي': 'Go to the university site → Academic system',
+    'اختر: التسجيل الإلكتروني ← المقررات المطروحة وفق الخطة': 'Choose: E-registration → Offered courses by plan',
+    'لفتح أدوات المطور': 'to open developer tools',
+    'انتقل إلى تبويب': 'Go to the tab',
+    'الصق السكربت واضغط': 'Paste the script and press',
+    'انتظر حتى يكتمل التحميل (سيُحفظ ملف JSON تلقائياً)': 'Wait until it finishes (a JSON file is saved automatically)',
+    'ارفع ملف المواد': 'Upload the courses file',
+    'قم برفع ملف JSON الذي تم إنشاؤه من السكربت': 'Upload the JSON file the script created',
+    'اسحب الملف هنا': 'Drop the file here',
+    'أو انقر للتصفح': 'or click to browse',
+    'JSON فقط': 'JSON only',
+    'اصنع جدولك المثالي': 'Build your schedule',
+    'اختر تفضيلاتك واحصل على أفضل الجداول الممكنة': 'Pick your preferences and get the best possible schedules',
+    'توليد جداول متعددة تلقائياً': 'Many schedules generated for you',
+    'تجنب التعارضات الزمنية': 'No time conflicts',
+    'تقليل الفراغات بين المحاضرات': 'Shorter breaks between classes',
+    'تفضيل الشعب المفتوحة': 'Open sections first',
+    'خيارات مرنة للتخصيص': 'Flexible options',
+    'عرض احصائيات تفصيلية': 'Stats for every schedule',
+    'ابدأ بناء الجدول': 'Start building',
+    'أداة مطورة لطلاب الجامعة الإسلامية': 'Made for Islamic University students',
+    'أداة مستقلة - غير تابعة رسمياً للجامعة': 'Independent tool, not affiliated with the university',
+    'سكربت سحب المواد المطروحة': 'Offered courses script',
+
+    'تعذّر تحميل السكربت، افتح الرابط في الوصف يدوياً': 'Could not load the script, open the link manually',
+    'يرجى رفع ملف JSON فقط': 'Please upload a JSON file',
+    'تم تحميل الملف بنجاح': 'File loaded',
+    'خطأ في قراءة الملف': 'Could not read the file',
+    'تم الاستلام من الإضافة': 'Received from the extension',
+    'موادك محفوظة': 'Your courses are saved',
+    '{n} شعبة جاهزة': '{n} sections ready',
+    'تم استلام {n} شعبة من الإضافة': 'Received {n} sections from the extension',
+    'تم نسخ السكربت': 'Script copied',
+    'تعذّر النسخ التلقائي، انسخ السكربت يدوياً': 'Could not copy, copy the script manually',
+    'تم تحميل السكربت': 'Script downloaded',
+    'يرجى رفع ملف المواد أولاً': 'Upload the courses file first',
+
+    // builder
+    'بناء الجدول - مولد الجداول الذكي': 'Build schedule - Smart Schedule Builder',
+    'بناء الجدول الدراسي': 'Build your schedule',
+    'اختر موادك وتفضيلاتك، ثم ولد الجداول': 'Pick your courses and preferences, then generate',
+    'اختيار المواد': 'Courses',
+    'تحديد الكل': 'Select all',
+    'إلغاء التحديد': 'Clear',
+    'إعدادات الجدول': 'Settings',
+    'نطاق الساعات المعتمدة': 'Credit hours range',
+    'من': 'From',
+    'إلى': 'To',
+    'الحد الأقصى للنتائج': 'Maximum results',
+    '100 جدول (سريع)': '100 schedules (fast)',
+    '500 جدول (متوسط)': '500 schedules (medium)',
+    '1000 جدول (شامل)': '1000 schedules (thorough)',
+    '2000 جدول (شامل جداً)': '2000 schedules (very thorough)',
+    'بلا حدود (بطيء)': 'No limit (slow)',
+    'تضمين الشعب المغلقة': 'Include closed sections',
+    'السماح بالجداول الجزئية': 'Allow partial schedules',
+    'إخفاء الجداول المتطابقة في الأوقات': 'Hide schedules with identical times',
+    'الجداول التي لها نفس المواد والأوقات تماماً وتختلف فقط في أرقام الشعب تُعرض مرة واحدة': 'Schedules with the same courses and times that differ only in section numbers are shown once',
+    'اختيار أيام الدوام': 'Days',
+    'الأحد': 'Sunday',
+    'الاثنين': 'Monday',
+    'الثلاثاء': 'Tuesday',
+    'الأربعاء': 'Wednesday',
+    'الخميس': 'Thursday',
+    'الدكاترة المفضلون': 'Preferred instructors',
+    'ابحث عن اسم الدكتور...': 'Search by name...',
+    'لا يوجد دكتور بهذا الاسم': 'No instructor by that name',
+    'إلزامي: استبعد شعب غير المفضلين': 'Strict: only preferred instructors',
+    'بدون تفعيله تحصل الجداول التي فيها دكاترة مفضلون على أولوية أعلى فقط. مع تفعيله تُستبعد الشعب الأخرى للمواد التي يدرّسها دكتور مفضل.': 'When off, schedules with preferred instructors just rank higher. When on, other sections are excluded for courses a preferred instructor teaches.',
+    'الشعب المسجلة مسبقاً': 'Already registered sections',
+    'أدخل أرقام الشعب (مفصولة بفواصل)': 'Section numbers, separated by commas',
+    'مثال: 3014, 3021, 4061': 'e.g. 3014, 3021, 4061',
+    'الشعب المسجلة تظهر في الجداول حتى لو كانت مغلقة، وتُعامل كأي شعبة مفتوحة — بلا أولوية إضافية، حتى لا تُدفع الجداول الأسوأ للأعلى': 'Registered sections stay in the results even if closed, and are treated like any open section, with no extra priority',
+    'توليد الجداول': 'Generate schedules',
+    'جارٍ توليد الجداول...': 'Generating schedules...',
+    'قد يستغرق الأمر بضع ثوانٍ': 'This can take a few seconds',
+    'النتائج': 'Results',
+    'ترتيب حسب': 'Sort by',
+    'الأفضل (النقاط)': 'Best (score)',
+    'أقل أيام دوام': 'Fewest days',
+    'أقل فراغات': 'Shortest breaks',
+    'عرض المزيد': 'Show more',
+
+    'لم يتم العثور على بيانات المواد': 'No course data found',
+    'تم تحميل البيانات بنجاح': 'Courses loaded',
+    'خطأ في تحميل البيانات': 'Could not load the data',
+    'لا توجد أسماء دكاترة في ملف المواد': 'The courses file has no instructor names',
+    '{n} شعبة': '{n} sections',
+    'نظري + عملي': 'Theory + lab',
+    'نظري': 'Theory',
+    'عملي': 'Lab',
+    '{n} ساعات': '{n} credits',
+    '{n} شعب': '{n} sections',
+    'إجبارية في كل جدول': 'Required in every schedule',
+    'تم تحديد جميع المواد': 'All courses selected',
+    'تم إلغاء تحديد جميع المواد': 'Selection cleared',
+    'تم جلب {n} شعبة مسجلة تلقائياً': '{n} registered sections filled in',
+    'شعب غير موجودة: {list}': 'Sections not found: {list}',
+    'ص': 'AM',
+    'م': 'PM',
+    'يرجى اختيار مادة واحدة على الأقل': 'Pick at least one course',
+    'يرجى اختيار يوم واحد على الأقل': 'Pick at least one day',
+    'هناك مواد إجبارية غير محددة: {list}': 'Required courses not selected: {list}',
+    'حدث خطأ أثناء توليد الجداول': 'Something went wrong while generating',
+    'لا توجد شعبة متاحة للمواد الإجبارية: {list} — راجع الأيام المختارة أو الشعب المغلقة': 'No section available for the required courses: {list}. Check the days or closed sections',
+    'لا يمكن الجمع بين المواد الإجبارية المختارة بدون تعارض': 'The required courses cannot fit together without a conflict',
+    'لا يوجد جدول يضم كل المواد المختارة ضمن نطاق الساعات — جرّب تفعيل "السماح بالجداول الجزئية"': 'No schedule fits all selected courses in this hours range. Try "Allow partial schedules"',
+    '{n} جدول': '{n} schedules',
+    'لا توجد جداول متاحة': 'No schedules found',
+    'جرب تعديل خياراتك أو تضمين الشعب المغلقة': 'Try changing your options or including closed sections',
+    'تم توليد {n} جدول بنجاح': '{n} schedules generated',
+    'معروض {a} من {b} جدول': 'Showing {a} of {b}',
+    'مواد': 'courses',
+    'ساعة': 'credits',
+    'أيام دوام': 'days',
+    'بريكات': 'breaks',
+    'شعبة مغلقة': 'closed section',
+    'شعب مغلقة': 'closed sections',
+    'الجدول {n}': 'Schedule {n}',
+    'تحميل كصورة': 'Save as image',
+    'دكتور مفضل': 'Preferred instructor',
+    'يوم راحة': 'Day off',
+    'مسجلة': 'Registered',
+    'مغلقة': 'Closed',
+    'د. {name}': 'Dr. {name}',
+    'بريك {d}': 'Break {d}',
+
+    'جاري التحويل...': 'Saving...',
+    'تم تنزيل الجدول بنجاح!': 'Image saved',
+    'حدث خطأ أثناء تصدير الجدول': 'Could not save the image',
+    'الرجاء الانتظار قليلاً قبل التصدير مرة أخرى': 'Wait a moment before saving again'
+};
+
+function readPref(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+
+function writePref(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* storage blocked or full */ }
+}
+
+let lang = readPref('lang') === 'en' ? 'en' : 'ar';
+
+function t(text, vars) {
+    let out = lang === 'en' && EN[text] !== undefined ? EN[text] : text;
+    if (vars) out = out.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+    return out;
+}
+
+(function () {
+    const root = document.documentElement;
+
+    // Containers the page scripts fill in themselves (already through t())
+    const DYNAMIC = '#resultsCount, #loadMoreHint, #fileName, #fileSize, #toastMessage, #coursesList, ' +
+        '#instructorsList, #schedulesGrid, #preferredInstructorsDisplay, #registeredSectionsDisplay, ' +
+        '#scriptCode, script, .lang-toggle';
+    const textOrigins = new WeakMap();
+    const attrOrigins = new WeakMap();
+    let titleOrigin = null;
+
+    function translateStatic() {
+        if (titleOrigin === null) titleOrigin = document.title;
+        document.title = t(titleOrigin);
+
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (node.parentElement.closest(DYNAMIC)) continue;
+            if (!textOrigins.has(node)) textOrigins.set(node, node.data);
+            const original = textOrigins.get(node);
+            const key = original.replace(/\s+/g, ' ').trim();
+            if (!key || EN[key] === undefined) continue;
+            node.data = lang === 'en'
+                ? original.match(/^\s*/)[0] + EN[key] + original.match(/\s*$/)[0]
+                : original;
+        }
+
+        document.querySelectorAll('[placeholder], [title], [aria-label]').forEach(el => {
+            if (el.closest(DYNAMIC)) return;
+            if (!attrOrigins.has(el)) {
+                attrOrigins.set(el, ['placeholder', 'title', 'aria-label']
+                    .filter(a => el.hasAttribute(a))
+                    .map(a => [a, el.getAttribute(a)]));
+            }
+            attrOrigins.get(el).forEach(([a, value]) => el.setAttribute(a, t(value)));
+        });
+
+        document.querySelectorAll('.lang-toggle').forEach(b => {
+            b.textContent = lang === 'en' ? 'ع' : 'EN';
+        });
+    }
+
+    function applyTheme() {
+        const saved = readPref('theme');
+        if (saved === 'light') root.dataset.theme = 'light';
+        else root.dataset.theme = 'dark';
+    }
+
+    function applyDirection() {
+        root.lang = lang;
+        root.dir = lang === 'en' ? 'ltr' : 'rtl';
+    }
+
+    function setLang(next) {
+        lang = next === 'en' ? 'en' : 'ar';
+        writePref('lang', lang);
+        applyDirection();
+        translateStatic();
+        window.dispatchEvent(new CustomEvent('sb:lang'));
+    }
+
+    applyTheme();
+    applyDirection();
+
+    window.toggleTheme = function () {
+        writePref('theme', root.dataset.theme === 'light' ? 'dark' : 'light');
+        applyTheme();
+    };
+    window.toggleLang = function () {
+        setLang(lang === 'en' ? 'ar' : 'en');
+    };
+
+    // The extension changed theme or language (bridge.js wrote localStorage)
+    window.addEventListener('sb:extension-prefs', () => {
+        applyTheme();
+        const next = readPref('lang') === 'en' ? 'en' : 'ar';
+        if (next !== lang) setLang(next);
+    });
+
+    document.addEventListener('DOMContentLoaded', translateStatic);
+})();

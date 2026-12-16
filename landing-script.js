@@ -35,7 +35,7 @@ function getScraperSource() {
 // Shared failure handler: tell the user where to get the script manually
 function handleScraperLoadError(error) {
     console.error('Failed to load scraper source:', error);
-    showToast('تعذّر تحميل السكربت، افتح الرابط في الوصف يدوياً', 'error');
+    showToast(t('تعذّر تحميل السكربت، افتح الرابط في الوصف يدوياً'), 'error');
     window.open(SCRAPER_RAW_URL, '_blank', 'noopener');
 }
 
@@ -128,7 +128,7 @@ function handleFile(file) {
 
     // Validate file type
     if (!file.name.endsWith('.json')) {
-        showToast('يرجى رفع ملف JSON فقط', 'error');
+        showToast(t('يرجى رفع ملف JSON فقط'), 'error');
         return;
     }
 
@@ -142,10 +142,12 @@ function handleFile(file) {
     reader.onload = (e) => {
         try {
             courseData = JSON.parse(e.target.result);
-            showToast('تم تحميل الملف بنجاح', 'success');
+            writePref('courseData', e.target.result);
+            sessionStorage.removeItem('courseData');
+            showToast(t('تم تحميل الملف بنجاح'), 'success');
             console.log('Course data loaded:', courseData);
         } catch (error) {
-            showToast('خطأ في قراءة الملف', 'error');
+            showToast(t('خطأ في قراءة الملف'), 'error');
             console.error('Error parsing JSON:', error);
             removeFile();
         }
@@ -175,7 +177,9 @@ function removeFile() {
     elements.fileInfo.style.display = 'none';
     elements.uploadZone.style.display = 'block';
     elements.generateBtn.disabled = true;
+    loadedLabel = null;
     sessionStorage.removeItem('courseData');
+    try { localStorage.removeItem('courseData'); } catch (e) { /* storage blocked */ }
 }
 
 // Format file size for display
@@ -192,8 +196,19 @@ function formatFileSize(bytes) {
 // The extension writes the scraped JSON straight into sessionStorage and fires
 // `sb:extension-data`, so the student never touches a file.
 // ===============================================
-function adoptExtensionData(source = 'الإضافة') {
-    const stored = sessionStorage.getItem('courseData');
+// Text of the "data ready" box, kept as a function so it follows the language
+let loadedLabel = null;
+
+window.addEventListener('sb:lang', () => {
+    if (!loadedLabel) return;
+    const [name, detail] = loadedLabel();
+    elements.fileName.textContent = name;
+    elements.fileSize.textContent = detail;
+});
+
+function adoptExtensionData() {
+    const fromExtension = sessionStorage.getItem('courseData');
+    const stored = fromExtension || readPref('courseData');
     if (!stored) return false;
 
     try {
@@ -202,8 +217,13 @@ function adoptExtensionData(source = 'الإضافة') {
 
         courseData = parsed;
         const sectionCount = parsed.courses.length;
-        showLoadedFile(`تم الاستلام من ${source}`, `${sectionCount} شعبة جاهزة`);
-        showToast(`تم استلام ${sectionCount} شعبة من ${source}`, 'success');
+        const title = fromExtension ? 'تم الاستلام من الإضافة' : 'موادك محفوظة';
+        loadedLabel = () => [t(title), t('{n} شعبة جاهزة', {n: sectionCount})];
+        showLoadedFile(...loadedLabel());
+        if (fromExtension) {
+            writePref('courseData', stored);
+            showToast(t('تم استلام {n} شعبة من الإضافة', {n: sectionCount}), 'success');
+        }
         return true;
     } catch (error) {
         console.error('Invalid extension data:', error);
@@ -232,12 +252,12 @@ async function copyScriptToClipboard() {
 
     try {
         await navigator.clipboard.writeText(source);
-        showToast('تم نسخ السكربت', 'success');
+        showToast(t('تم نسخ السكربت'), 'success');
     } catch (err) {
         // Clipboard blocked (permissions / insecure context): show the script
         // so the student can select and copy it manually.
         console.error('Failed to copy:', err);
-        showToast('تعذّر النسخ التلقائي، انسخ السكربت يدوياً', 'warning');
+        showToast(t('تعذّر النسخ التلقائي، انسخ السكربت يدوياً'), 'warning');
         showScriptModal(source);
     }
 }
@@ -264,7 +284,7 @@ async function downloadScript() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast('تم تحميل السكربت', 'success');
+    showToast(t('تم تحميل السكربت'), 'success');
 }
 
 // Show script in modal
@@ -296,7 +316,7 @@ document.querySelector('.modal-content')?.addEventListener('click', (e) => {
 // Navigate to schedule builder
 elements.generateBtn.addEventListener('click', () => {
     if (!courseData) {
-        showToast('يرجى رفع ملف المواد أولاً', 'error');
+        showToast(t('يرجى رفع ملف المواد أولاً'), 'error');
         return;
     }
 

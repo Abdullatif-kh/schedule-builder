@@ -35,7 +35,7 @@ async function exportScheduleToPNG(scheduleCard, scheduleNumber) {
                 <circle cx="12" cy="12" r="10"></circle>
                 <path d="M12 6v6l4 2"></path>
             </svg>
-            <span>جاري التحويل...</span>
+            <span>${t('جاري التحويل...')}</span>
         `;
         exportBtn.disabled = true;
 
@@ -96,7 +96,7 @@ async function exportScheduleToPNG(scheduleCard, scheduleNumber) {
             setTimeout(() => URL.revokeObjectURL(url), 100);
 
             // Show success message
-            showToast('تم تنزيل الجدول بنجاح!', 'success');
+            showToast(t('تم تنزيل الجدول بنجاح!'), 'success');
 
             // Restore button
             exportBtn.innerHTML = originalText;
@@ -105,7 +105,7 @@ async function exportScheduleToPNG(scheduleCard, scheduleNumber) {
 
     } catch (error) {
         console.error('Export error:', error);
-        showToast('حدث خطأ أثناء تصدير الجدول', 'error');
+        showToast(t('حدث خطأ أثناء تصدير الجدول'), 'error');
 
         // Restore button on error
         const exportBtn = scheduleCard.querySelector('.export-schedule-btn');
@@ -115,7 +115,7 @@ async function exportScheduleToPNG(scheduleCard, scheduleNumber) {
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
-            <span>تحميل كصورة</span>
+            <span>${t('تحميل كصورة')}</span>
         `;
         exportBtn.disabled = false;
     }
@@ -136,7 +136,7 @@ function setupExportButtons() {
             // Check cooldown
             const now = Date.now();
             if (now - lastExportTime < EXPORT_COOLDOWN) {
-                showToast('الرجاء الانتظار قليلاً قبل التصدير مرة أخرى', 'warning');
+                showToast(t('الرجاء الانتظار قليلاً قبل التصدير مرة أخرى'), 'warning');
                 return;
             }
             
