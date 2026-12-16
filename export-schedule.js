@@ -52,11 +52,8 @@ async function exportScheduleToPNG(scheduleCard, scheduleNumber) {
         clone.style.width = Math.max(scheduleCard.offsetWidth, grid.scrollWidth + 18) + 'px';
         document.body.appendChild(clone);
 
-        // Remove export button from clone
-        const exportBtnClone = clone.querySelector('.export-schedule-btn');
-        if (exportBtnClone) {
-            exportBtnClone.remove();
-        }
+        // The buttons do not belong in the image
+        clone.querySelector('.schedule-actions')?.remove();
 
         // Configure html2canvas options - OPTIMIZED FOR SPEED
         const canvas = await html2canvas(clone, {

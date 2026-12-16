@@ -1358,6 +1358,14 @@ function createScheduleCard(schedule, index) {
                 <h3>${t('الجدول {n}', {n: index})}</h3>
                 <div class="schedule-stats">${stats}</div>
             </div>
+            <div class="schedule-actions">
+            <button type="button" class="btn copy-schedule-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="3"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                ${t('نسخ كـ JSON')}
+            </button>
             <button class="btn export-schedule-btn" data-schedule-number="${index}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1366,13 +1374,64 @@ function createScheduleCard(schedule, index) {
                 </svg>
                 ${t('تحميل كصورة')}
             </button>
+            </div>
         </div>
         <div class="schedule-table">
             ${createWeeklySchedule(units)}
         </div>
     `;
 
+    card.querySelector('.copy-schedule-btn').addEventListener('click', () => copySchedule(schedule));
+
     return card;
+}
+
+// The schedule as data, for another tool or an AI to read. A section is
+// identified by display_code + section (numbers repeat across courses), and
+// `lab` is the practical section that goes with it.
+function scheduleToJson(schedule) {
+    const courses = schedule.units.map(unit => {
+        const main = unit.theoretical || unit.practical;
+        const lab = unit.theoretical && unit.practical ? unit.practical : null;
+        const meetings = [unit.theoretical, unit.practical].filter(Boolean).flatMap(section =>
+            section.schedule.sessions.map(session => ({
+                section: String(section.sectionId),
+                day: session.day,
+                start: session.startTime,
+                end: session.endTime,
+                room: session.room || ''
+            })));
+        return {
+            display_code: main.code,
+            name: main.name,
+            section: String(main.sectionId),
+            lab: lab ? String(lab.sectionId) : '',
+            credits: unit.totalCredits,
+            registered: registeredSections.has(main.sectionId),
+            meetings
+        };
+    });
+
+    const head = JSON.stringify({ format: 'iu-schedule', version: 1, total_credits: schedule.totalCredits });
+    // One course per line: exact for a program, still readable when pasted in a chat
+    return head.slice(0, -1) + ',"courses":[\n' + courses.map(c => '  ' + JSON.stringify(c)).join(',\n') + '\n]}';
+}
+
+async function copySchedule(schedule) {
+    const text = scheduleToJson(schedule);
+    let ok = false;
+    try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+    } catch (e) {
+        const box = document.createElement('textarea');
+        box.value = text;
+        document.body.appendChild(box);
+        box.select();
+        ok = document.execCommand('copy');
+        box.remove();
+    }
+    showToast(t(ok ? 'انتسخ الجدول' : 'ما قدرت أنسخ الجدول'), ok ? 'success' : 'error');
 }
 
 function createWeeklySchedule(units) {

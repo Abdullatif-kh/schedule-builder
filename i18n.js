@@ -5,6 +5,9 @@
 
 const EN = {
     // shared
+    'نسخ كـ JSON': 'Copy as JSON',
+    'انتسخ الجدول': 'Schedule copied',
+    'ما قدرت أنسخ الجدول': 'Could not copy the schedule',
     'موادك': 'Your courses',
     'كم ساعة تبي تسجل؟': 'How many credit hours?',
     'كم جدول يطلع لك؟': 'How many schedules to show?',
@@ -195,7 +198,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261216d';
+const BUILD = '20261216e';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
