@@ -3072,10 +3072,24 @@ html:not([data-iu-extension]) .lp-when-ext {
 }
 
 .lp-avail .lp-small {
-    margin: 14px 0 0;
+    margin: 12px 0 0;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.8;
+}
+
+.lp-logos a {
+    position: relative;
+}
+
+.lp-star {
+    position: absolute;
+    top: -6px;
+    inset-inline-end: -8px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
 }
 
 .lp-small a {
@@ -3333,6 +3347,76 @@ html:not([data-iu-extension]) .lp-when-ext {
 .art-grid b.c { background: var(--surface-hover); color: var(--text); }
 .art-grid b.d { color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--border); }
 .art-grid b.e { background: rgb(47 179 106 / .18); color: #2fb36a; }
+
+/* تباين أعلى في المظهر الفاتح */
+:root[data-theme="light"] .lp-num,
+:root[data-theme="light"] .lp-steps li:first-child .lp-num {
+    background: #0a0a11;
+    color: #fff;
+}
+
+:root[data-theme="light"] .art-win,
+:root[data-theme="light"] .art-sched {
+    border-color: rgb(10 10 17 / .2);
+    background: #fff;
+    box-shadow: 0 20px 44px -26px rgb(10 10 17 / .45);
+}
+
+:root[data-theme="light"] .art-bar i,
+:root[data-theme="light"] .art-bar em,
+:root[data-theme="light"] .art-row .bar {
+    background: #c4c4cf;
+}
+
+:root[data-theme="light"] .art-row {
+    border-top-color: rgb(10 10 17 / .14);
+}
+
+:root[data-theme="light"] .art-row .box {
+    border-color: #7d7d88;
+}
+
+:root[data-theme="light"] .art-head .ok,
+:root[data-theme="light"] .art-grid b.e {
+    color: #0e6b3c;
+}
+
+:root[data-theme="light"] .art-grid b.e {
+    background: rgb(14 107 60 / .14);
+}
+
+:root[data-theme="light"] .art-grid b.b {
+    background: rgb(0 92 230 / .16);
+    color: #0047b3;
+}
+
+:root[data-theme="light"] .art-grid b.c {
+    background: #d9d9e1;
+    color: #0a0a11;
+}
+
+:root[data-theme="light"] .art-grid b.d {
+    color: #0a0a11;
+    box-shadow: inset 0 0 0 1.5px #7d7d88;
+}
+
+:root[data-theme="light"] .art-grid i {
+    color: #50505a;
+}
+
+:root[data-theme="light"] .lp-art::before {
+    background-image: radial-gradient(rgb(10 10 17 / .16) 1.4px, transparent 1.6px);
+}
+
+:root[data-theme="light"] .lp-btn:not(.is-primary) {
+    border-color: #0a0a11;
+}
+
+:root[data-theme="light"] .lp-avail > p,
+:root[data-theme="light"] .lp-avail .lp-small,
+:root[data-theme="light"] .lp-alt summary {
+    color: #3a3a44;
+}
 
 @keyframes art-flow {
     to { background-position: 0 10px; }
