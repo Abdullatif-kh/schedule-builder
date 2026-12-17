@@ -5,6 +5,24 @@
 
 const EN = {
     // shared
+    'إضافة للمتصفح': 'Extension',
+    'EN': 'ع',
+    'تسجيل دخول سريع': 'Quick sign in',
+    'دخول سريع تلقائي': 'Automatic quick login',
+    'تنزيل المواد على جهازك': 'Download courses to your device',
+    'تعديل': 'Edit',
+    'أوافق أن تحفظ الإضافة رقمي وكلمة مروري مشفّرة على جهازي، وتستخدمهم لتسجيل دخولي في موقع الجامعة.': 'I agree that the extension stores my ID and password encrypted on this device and uses them to sign me in to the university site.',
+    'البحث في الإضافات والمظاهر': 'Search extensions and themes',
+    'استكشاف': 'Discover',
+    'الإضافات': 'Extensions',
+    'المظاهر': 'Themes',
+    'إزالة من Chrome': 'Remove from Chrome',
+    'أمس': 'Yesterday',
+    'آخر تحديث': 'latest update',
+    'التعليم': 'Education',
+    'تمت إضافة IUM Extension إلى Chrome': 'IUM Extension has been added to Chrome',
+    'يمكنك إدارة إضافاتك بالنقر على «الإضافات» في قائمة الأدوات.': 'Manage your extensions by clicking Extensions in the Tools menu.',
+    'تظهر أيقونة الإضافة فوق على اليمين (أو داخل قائمة الإضافات)، اضغط عليها': 'The extension icon appears at the top right (or inside the Extensions menu). Click it.',
     'إبقاء الجلسة': 'Keep session alive',
     'إخفاء المعدل من الواجهة': 'Hide GPA on dashboard',
     'أول شيء تحتاج تثبّت الإضافة.': 'First, you need to install the extension.',
@@ -403,7 +421,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261218c';
+const BUILD = '20261218d';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
