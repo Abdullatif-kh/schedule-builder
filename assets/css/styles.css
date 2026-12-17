@@ -3042,9 +3042,10 @@ html:not([data-iu-extension]) .lp-when-ext {
 }
 
 .lp-avail > p {
-    margin-bottom: 14px;
+    margin-bottom: 16px;
     color: var(--muted);
-    font-size: 13.5px;
+    font-size: 17px;
+    font-weight: 600;
 }
 
 .lp-logos {
@@ -3076,20 +3077,6 @@ html:not([data-iu-extension]) .lp-when-ext {
     color: var(--muted);
     font-size: 11px;
     line-height: 1.8;
-}
-
-.lp-logos a {
-    position: relative;
-}
-
-.lp-star {
-    position: absolute;
-    top: -6px;
-    inset-inline-end: -8px;
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1;
 }
 
 .lp-small a {
