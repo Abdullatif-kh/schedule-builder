@@ -5,6 +5,11 @@
 
 const EN = {
     // shared
+    'تفتح موقع الجامعة وتسحب موادك، وترجعك هنا على طول.': 'It opens the university site, pulls your courses and brings you right back here.',
+    'الجدول 1': 'Schedule 1',
+    '5 مواد': '5 courses',
+    '15 ساعة': '15 hours',
+    'ما فيه تعارض': 'No conflicts',
     'اختر موادك، ويطلع لك كل جدول بلا تعارض': 'Pick your courses, get every schedule with no conflicts',
     'تسحب موادك من موقع الجامعة بضغطة زر، وترتبها على كيفك.': 'Pull your courses from the university site with one click, and arrange them your way.',
     'ثبّت الإضافة': 'Install the extension',
@@ -378,7 +383,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217u';
+const BUILD = '20261217w';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

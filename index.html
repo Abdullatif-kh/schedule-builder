@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منظم الجدول - الجامعة الإسلامية</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='23' fill='%23111'/%3E%3Cpath d='M28 30v40M45 30v26a14 14 0 0 0 28 0V30' fill='none' stroke='%23fff' stroke-width='10'/%3E%3C/svg%3E">
-    <link rel="preload" href="assets/fonts/ibm-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261217u">
-    <script src="assets/js/i18n.js?v=20261217u"></script>
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261217w">
+    <script src="assets/js/i18n.js?v=20261217w"></script>
 </head>
 <body>
     <div class="lp">
@@ -22,35 +21,35 @@
             </div>
         </header>
 
-        <main class="lp-main">
+        <main class="lp-hero">
+          <div class="lp-content">
             <h1 class="lp-title">اختر موادك، ويطلع لك كل جدول بلا تعارض</h1>
             <p class="lp-lead">تسحب موادك من موقع الجامعة بضغطة زر، وترتبها على كيفك.</p>
 
             <ol class="lp-steps">
-                <li>
+                <li class="lp-when-no-ext">
                     <span class="lp-num">1</span>
                     <div>
                         <h2>ثبّت الإضافة</h2>
                         <p>مرة وحدة من متجر كروم الرسمي.</p>
                     </div>
-                    <a class="lp-btn is-primary lp-when-no-ext" id="storeBtn" href="https://chromewebstore.google.com/detail/obfpbdffelpmlegimgafplkjfjokmpog" target="_blank" rel="noopener">ثبّتها من المتجر</a>
-                    <span class="lp-ok lp-when-ext">مثبتة</span>
+                    <a class="lp-btn is-primary" id="storeBtn" href="https://chromewebstore.google.com/detail/obfpbdffelpmlegimgafplkjfjokmpog" target="_blank" rel="noopener">ثبّتها من المتجر</a>
+                </li>
+                <li class="lp-when-ext">
+                    <span class="lp-num">1</span>
+                    <div>
+                        <h2>اسحب موادك</h2>
+                        <p>تفتح موقع الجامعة وتسحب موادك، وترجعك هنا على طول.</p>
+                    </div>
+                    <button type="button" class="lp-btn is-primary" id="refreshBtn">اسحب موادي</button>
                 </li>
                 <li>
                     <span class="lp-num">2</span>
                     <div>
-                        <h2>اسحب موادك</h2>
-                        <p>تفتح موقع الجامعة وتسحب موادك، وترجعك هنا.</p>
-                    </div>
-                    <button type="button" class="lp-btn" id="refreshBtn">اسحب موادي</button>
-                </li>
-                <li>
-                    <span class="lp-num">3</span>
-                    <div>
                         <h2>رتّب جدولك</h2>
                         <p>يطلع لك كل جدول ممكن بلا تعارض.</p>
                     </div>
-                    <a class="lp-btn is-primary" id="resume" href="schedule-builder.html" hidden>كمّل للمنظم</a>
+                    <a class="lp-btn" id="resume" href="schedule-builder.html" hidden>كمّل للمنظم</a>
                 </li>
             </ol>
 
@@ -103,6 +102,44 @@
                     <button class="btn btn-primary lp-generate" id="generateBtn" disabled>ابدأ بناء الجدول</button>
                 </div>
             </details>
+          </div>
+
+          <div class="lp-visual" aria-hidden="true">
+            <div class="lp-card lp-card-back"></div>
+            <div class="lp-card">
+                <div class="lp-card-head">
+                    <b>الجدول 1</b>
+                    <span>5 مواد</span>
+                    <span>15 ساعة</span>
+                    <span class="ok">ما فيه تعارض</span>
+                </div>
+                <div class="lp-sheet-grid">
+                    <i class="h" style="grid-column:2">الأحد</i>
+                    <i class="h" style="grid-column:3">الاثنين</i>
+                    <i class="h" style="grid-column:4">الثلاثاء</i>
+                    <i class="h" style="grid-column:5">الأربعاء</i>
+                    <i class="h" style="grid-column:6">الخميس</i>
+
+                    <i class="t" style="grid-row:2">8</i>
+                    <i class="t" style="grid-row:3">9</i>
+                    <i class="t" style="grid-row:4">10</i>
+                    <i class="t" style="grid-row:5">11</i>
+                    <i class="t" style="grid-row:6">12</i>
+                    <i class="t" style="grid-row:7">1</i>
+                    <i class="t" style="grid-row:8">2</i>
+
+                    <b class="a" style="grid-column:2;grid-row:2/span 2">CS 201</b>
+                    <b class="a" style="grid-column:4;grid-row:2/span 2">CS 201</b>
+                    <b class="b" style="grid-column:3;grid-row:3/span 2">MATH 102</b>
+                    <b class="b" style="grid-column:5;grid-row:3/span 2">MATH 102</b>
+                    <b class="c" style="grid-column:2;grid-row:5/span 2">ENG 110</b>
+                    <b class="c" style="grid-column:4;grid-row:5/span 2">ENG 110</b>
+                    <b class="d" style="grid-column:3;grid-row:6/span 2">PHYS 101</b>
+                    <b class="d" style="grid-column:6;grid-row:2/span 2">PHYS 101</b>
+                    <b class="e" style="grid-column:5;grid-row:7/span 2">ISL 101</b>
+                </div>
+            </div>
+          </div>
         </main>
 
         <footer class="footer">
@@ -143,6 +180,6 @@
         </div>
     </div>
 
-    <script src="assets/js/home.js?v=20261217u"></script>
+    <script src="assets/js/home.js?v=20261217w"></script>
 </body>
 </html>

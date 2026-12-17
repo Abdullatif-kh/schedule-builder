@@ -228,15 +228,10 @@ function adoptExtensionData() {
 
 window.addEventListener('sb:extension-data', () => adoptExtensionData());
 
-// With the extension installed, bridge.js takes this click and starts the
-// scrape. Without it, the button sends the student to the extension's store page.
+// The "pull my courses" button is only shown with the extension installed;
+// bridge.js takes its click and starts the scrape. Here we just confirm.
 elements.refreshBtn.addEventListener('click', () => {
-    if (document.documentElement.dataset.iuExtension) {
-        showToast(t('جاري فتح موقع الجامعة...'), 'info');
-        return;
-    }
-    showToast(t('ثبّت الإضافة أول، فتحت لك صفحة المتجر'), 'warning');
-    window.open(document.getElementById('storeBtn').href, '_blank', 'noopener');
+    showToast(t('جاري فتح موقع الجامعة...'), 'info');
 });
 
 // ===============================================
