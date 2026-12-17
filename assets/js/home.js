@@ -51,9 +51,13 @@ const elements = {
     fileSize: document.getElementById('fileSize'),
     removeFileBtn: document.getElementById('removeFileBtn'),
 
-    // Script buttons
+    // Script button
     copyScriptBtn: document.getElementById('copyScriptBtn'),
-    downloadScriptBtn: document.getElementById('downloadScriptBtn'),
+
+    // Saved courses strip and the extension button
+    resume: document.getElementById('resume'),
+    resumeText: document.getElementById('resumeText'),
+    refreshBtn: document.getElementById('refreshBtn'),
 
     // Generate button
     generateBtn: document.getElementById('generateBtn'),
@@ -64,7 +68,6 @@ const elements = {
     modalCloseBtn: document.getElementById('modalCloseBtn'),
     scriptCode: document.getElementById('scriptCode'),
     modalCopyBtn: document.getElementById('modalCopyBtn'),
-    modalDownloadBtn: document.getElementById('modalDownloadBtn'),
 
     // Toast
     toast: document.getElementById('toast'),
@@ -178,6 +181,7 @@ function removeFile() {
     elements.uploadZone.style.display = 'block';
     elements.generateBtn.disabled = true;
     loadedLabel = null;
+    elements.resume.hidden = true;
     sessionStorage.removeItem('courseData');
     try { localStorage.removeItem('courseData'); } catch (e) { /* storage blocked */ }
 }
@@ -199,11 +203,14 @@ function formatFileSize(bytes) {
 // Text of the "data ready" box, kept as a function so it follows the language
 let loadedLabel = null;
 
-window.addEventListener('sb:lang', () => {
-    if (!loadedLabel) return;
+function showResume() {
     const [name, detail] = loadedLabel();
-    elements.fileName.textContent = name;
-    elements.fileSize.textContent = detail;
+    elements.resumeText.textContent = name + ' · ' + detail;
+    elements.resume.hidden = false;
+}
+
+window.addEventListener('sb:lang', () => {
+    if (loadedLabel) showResume();
 });
 
 function adoptExtensionData() {
@@ -219,7 +226,7 @@ function adoptExtensionData() {
         const sectionCount = parsed.courses.length;
         const title = fromExtension ? 'تم الاستلام من الإضافة' : 'موادك محفوظة';
         loadedLabel = () => [t(title), t('{n} شعبة جاهزة', {n: sectionCount})];
-        showLoadedFile(...loadedLabel());
+        showResume();
         if (fromExtension) {
             writePref('courseData', stored);
             showToast(t('تم استلام {n} شعبة من الإضافة', {n: sectionCount}), 'success');
@@ -232,6 +239,17 @@ function adoptExtensionData() {
 }
 
 window.addEventListener('sb:extension-data', () => adoptExtensionData());
+
+// With the extension installed, bridge.js takes this click and starts the
+// scrape. Without it, the button only points the student to the install.
+elements.refreshBtn.addEventListener('click', () => {
+    if (document.documentElement.dataset.iuExtension) {
+        showToast(t('جاري فتح موقع الجامعة...'), 'info');
+        return;
+    }
+    showToast(t('ثبّت الإضافة أول، الزر الأزرق فوق'), 'warning');
+    document.getElementById('storeBtn').focus();
+});
 
 // ===============================================
 // SCRIPT MANAGEMENT
@@ -260,31 +278,6 @@ async function copyScriptToClipboard() {
         showToast(t('تعذّر النسخ التلقائي، انسخ السكربت يدوياً'), 'warning');
         showScriptModal(source);
     }
-}
-
-// Download script as file
-elements.downloadScriptBtn.addEventListener('click', () => downloadScript());
-elements.modalDownloadBtn.addEventListener('click', () => downloadScript());
-
-async function downloadScript() {
-    let source;
-    try {
-        source = await getScraperSource();
-    } catch (error) {
-        handleScraperLoadError(error);
-        return;
-    }
-
-    const blob = new Blob([source], { type: 'text/javascript' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'scraper.js';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    showToast(t('تم تحميل السكربت'), 'success');
 }
 
 // Show script in modal

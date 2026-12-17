@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منظم الجدول - الجامعة الإسلامية</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='23' fill='%23111'/%3E%3Cpath d='M28 30v40M45 30v26a14 14 0 0 0 28 0V30' fill='none' stroke='%23fff' stroke-width='10'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261217q">
-    <script src="assets/js/i18n.js?v=20261217q"></script>
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261217r">
+    <script src="assets/js/i18n.js?v=20261217r"></script>
 </head>
 <body>
-    <!-- Main Container -->
-    <div class="landing-container">
+    <div class="lp">
         <header class="topbar">
             <a class="brand" href="index.html"><svg class="brand-mark" width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#111"/><path d="M28 30v40M45 30v26a14 14 0 0 0 28 0V30" fill="none" stroke="#fff" stroke-width="10"/></svg><span>منظم الجدول</span></a>
             <div class="topbar-actions">
@@ -22,71 +21,163 @@
             </div>
         </header>
 
-        <!-- Hero Section -->
-        <div class="hero-section glass-card">
-            <div class="hero-content">
-                <h1 class="hero-title">
-                    منظم الجدول
-                    <span class="hero-subtitle">الجامعة الإسلامية</span>
-                </h1>
-                <p class="hero-description">اختر موادك، ويطلع لك كل جدول ممكن بلا تعارض</p>
-            </div>
-        </div>
+        <main>
+            <!-- أول شاشة -->
+            <section class="lp-hero">
+                <div class="lp-hero-text">
+                    <p class="lp-eyebrow">للطلاب في الجامعة الإسلامية</p>
+                    <h1 class="lp-title">اختر موادك، ويطلع لك كل جدول <em>بلا تعارض</em></h1>
+                    <p class="lp-lead">تسحب موادك من موقع الجامعة بضغطة زر، وتطلع لك كل الجداول الممكنة، وترتبها على كيفك: بدري أو متأخر، مع استراحة غداء، ومع دكاترتك المفضلين.</p>
 
-        <div class="ways">
-            <div class="way glass-card">
-                <span class="way-badge is-main">الأسهل</span>
-                <h3>إضافة كروم</h3>
-                <p>تثبتها مرة وحدة، وبعدها بضغطة زر تجيب موادك وتفتح لك منظم الجدول. قريباً في متجر كروم.</p>
-                <button type="button" class="btn btn-primary" disabled>قريباً في متجر كروم</button>
-            </div>
-
-            <div class="way glass-card">
-                <span class="way-badge">بدون تثبيت</span>
-                <h3>زر في المفضلة</h3>
-                <p>تحط زر في مفضلة المتصفح، وتضغطه وأنت في صفحة المقررات المطروحة بموقع الجامعة.</p>
-                <button type="button" class="btn btn-secondary" data-open-import>ورني الطريقة</button>
-            </div>
-
-            <div class="way glass-card">
-                <span class="way-badge">عندك ملف</span>
-                <h3>رفع ملف المواد</h3>
-                <p>إذا عندك ملف المواد (JSON) من قبل، ارفعه وابدأ.</p>
-                <div class="upload-zone" id="uploadZone">
-                    <input type="file" id="fileInput" accept=".json" hidden>
-                    <div class="upload-icon"></div>
-                    <p class="upload-text"><strong>اسحب الملف هنا</strong> أو انقر للتصفح</p>
-                </div>
-                <div class="file-info" id="fileInfo" style="display: none;">
-                    <div class="file-details">
-                        <div class="file-text">
-                            <p class="file-name" id="fileName"></p>
-                            <p class="file-size" id="fileSize"></p>
-                        </div>
+                    <div class="lp-cta">
+                        <a class="lp-store lp-when-no-ext" id="storeBtn" href="https://chromewebstore.google.com/detail/obfpbdffelpmlegimgafplkjfjokmpog" target="_blank" rel="noopener">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                            <span>حمّلها رسمياً من متجر إضافات كروم</span>
+                        </a>
+                        <button type="button" class="lp-pull" id="refreshBtn">اسحب موادي</button>
                     </div>
-                    <button class="btn-remove" id="removeFileBtn" aria-label="حذف">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                    </button>
-                </div>
-                <button class="btn btn-primary" id="generateBtn" disabled>ابدأ بناء الجدول</button>
-            </div>
-        </div>
+                    <p class="lp-note lp-when-no-ext">منشورة رسمياً على متجر Chrome Web Store. تثبتها مرة وحدة بس.</p>
+                    <p class="lp-note lp-when-ext"><span class="lp-dot"></span>الإضافة مثبتة عندك. اضغط الزر وتفتح لك موقع الجامعة وتسحب موادك.</p>
 
-        <details class="old-way glass-card">
-            <summary>طريقة قديمة: سكربت في Console</summary>
-            <div class="script-actions">
-                <button class="btn btn-secondary" id="copyScriptBtn">نسخ السكربت</button>
-                <button class="btn btn-secondary" id="downloadScriptBtn">تحميل السكربت</button>
-            </div>
-            <ol class="instructions-list">
-                <li>انتقل إلى موقع الجامعة ← النظام الأكاديمي</li>
-                <li>اختر: التسجيل الإلكتروني ← المقررات المطروحة وفق الخطة</li>
-                <li>اضغط <kbd>F12</kbd> لفتح أدوات المطور</li>
-                <li>انتقل إلى تبويب <strong>Console</strong></li>
-                <li>الصق السكربت واضغط <kbd>Enter</kbd></li>
-                <li>انتظر حتى يكتمل التحميل (سيُحفظ ملف JSON تلقائياً)</li>
-            </ol>
-        </details>
+                    <div class="lp-resume" id="resume" hidden>
+                        <span id="resumeText"></span>
+                        <a class="lp-resume-go" href="schedule-builder.html">كمّل للمنظم</a>
+                    </div>
+                </div>
+
+                <div class="lp-sheet" aria-hidden="true">
+                    <div class="lp-sheet-grid">
+                        <i class="h" style="grid-column:2">الأحد</i>
+                        <i class="h" style="grid-column:3">الاثنين</i>
+                        <i class="h" style="grid-column:4">الثلاثاء</i>
+                        <i class="h" style="grid-column:5">الأربعاء</i>
+                        <i class="h" style="grid-column:6">الخميس</i>
+
+                        <i class="t" style="grid-row:2">8</i>
+                        <i class="t" style="grid-row:3">9</i>
+                        <i class="t" style="grid-row:4">10</i>
+                        <i class="t" style="grid-row:5">11</i>
+                        <i class="t" style="grid-row:6">12</i>
+                        <i class="t" style="grid-row:7">1</i>
+                        <i class="t" style="grid-row:8">2</i>
+
+                        <b class="a" style="grid-column:2;grid-row:2/span 2">CS 201</b>
+                        <b class="a" style="grid-column:4;grid-row:2/span 2">CS 201</b>
+                        <b class="b" style="grid-column:3;grid-row:3/span 2">MATH 102</b>
+                        <b class="b" style="grid-column:5;grid-row:3/span 2">MATH 102</b>
+                        <b class="c" style="grid-column:2;grid-row:5/span 2">ENG 110</b>
+                        <b class="c" style="grid-column:4;grid-row:5/span 2">ENG 110</b>
+                        <b class="d" style="grid-column:3;grid-row:6/span 2">PHYS 101</b>
+                        <b class="d" style="grid-column:6;grid-row:2/span 2">PHYS 101</b>
+                    </div>
+                    <span class="lp-sheet-pill">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        ما فيه تعارض
+                    </span>
+                </div>
+            </section>
+
+            <!-- الطريقة -->
+            <section class="lp-section">
+                <h2 class="lp-h2">كيف تبدأ</h2>
+                <ol class="lp-steps">
+                    <li>
+                        <span class="lp-num">1</span>
+                        <h3>ثبّت الإضافة</h3>
+                        <p>حمّلها من متجر الإضافات الرسمي، ويكفي مرة وحدة.</p>
+                    </li>
+                    <li>
+                        <span class="lp-num">2</span>
+                        <h3>اضغط «اسحب موادي»</h3>
+                        <p>تفتح لك موقع الجامعة وتسحب المواد المطروحة وشعبك المسجلة، وترجعك هنا.</p>
+                    </li>
+                    <li>
+                        <span class="lp-num">3</span>
+                        <h3>رتّب جدولك</h3>
+                        <p>اختر موادك والأوقات اللي تناسبك، ويطلع لك كل جدول ممكن.</p>
+                    </li>
+                </ol>
+            </section>
+
+            <!-- وش تسوي -->
+            <section class="lp-section">
+                <h2 class="lp-h2">وش تسوي الأداة</h2>
+                <ul class="lp-features">
+                    <li>
+                        <h3>كل الجداول الممكنة</h3>
+                        <p>تختار المواد، وتطلع لك كل التركيبات بدون أي تعارض في الأوقات.</p>
+                    </li>
+                    <li>
+                        <h3>ترتيب على كيفك</h3>
+                        <p>رتبها حسب الوقت، وحط استراحة غداء، وقدّم الدكاترة اللي تفضلهم.</p>
+                    </li>
+                    <li>
+                        <h3>تحديث المواد تلقائياً</h3>
+                        <p>تعرف متى تنفتح الشعب أو تنقفل بدون ما تعيد السحب.</p>
+                    </li>
+                    <li>
+                        <h3>صورة أو رابط</h3>
+                        <p>احفظ جدولك صورة، أو أرسله لخويك برابط.</p>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- المتصفحات -->
+            <section class="lp-section lp-browsers">
+                <div>
+                    <h2 class="lp-h2">تشتغل على متصفحك</h2>
+                    <p class="lp-sub">الإضافة تشتغل على كل المتصفحات المبنية على كروميوم، وتحملها من نفس رابط المتجر.</p>
+                </div>
+                <div class="lp-chips">
+                    <span>Chrome</span>
+                    <span>Edge</span>
+                    <span>Brave</span>
+                    <span>Opera</span>
+                    <span>Vivaldi</span>
+                    <span>Arc</span>
+                </div>
+                <p class="lp-small">متصفحات Firefox وSafari ما تدعمها الإضافة حالياً.</p>
+                <p class="lp-small">وفي Opera ثبّت أول إضافة <bdi dir="ltr">Install Chrome Extensions</bdi> من متجرهم.</p>
+            </section>
+
+            <!-- طريقة بديلة -->
+            <details class="lp-alt" id="alt">
+                <summary>
+                    <span>ما تبي تثبت الإضافة؟ في طريقة ثانية</span>
+                    <svg class="lp-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="lp-alt-body">
+                    <p class="lp-sub">تنسخ سكربت وتشغله في موقع الجامعة، وبعدين ترفع الملف اللي يطلع لك هنا.</p>
+                    <ol class="instructions-list">
+                        <li>افتح موقع الجامعة ← النظام الأكاديمي</li>
+                        <li>اختر: التسجيل الإلكتروني ← المقررات المطروحة وفق الخطة</li>
+                        <li>اضغط <kbd>F12</kbd> وافتح تبويب <strong>Console</strong></li>
+                        <li>اضغط «انسخ السكربت» تحت، والصقه في Console واضغط <kbd>Enter</kbd>. وإذا طلب منك المتصفح، اكتب <kbd>allow pasting</kbd> وانسخه مرة ثانية.</li>
+                        <li>انتظر لين يكتمل، وينحفظ لك ملف JSON تلقائياً</li>
+                        <li>ارفع الملف هنا واضغط «ابدأ بناء الجدول»</li>
+                    </ol>
+
+                    <button class="btn btn-secondary lp-copy" id="copyScriptBtn">انسخ السكربت</button>
+
+                    <div class="upload-zone" id="uploadZone">
+                        <input type="file" id="fileInput" accept=".json" hidden>
+                        <p class="upload-text"><strong>اسحب الملف هنا</strong> أو انقر للتصفح</p>
+                    </div>
+                    <div class="file-info" id="fileInfo" style="display: none;">
+                        <div class="file-details">
+                            <div class="file-text">
+                                <p class="file-name" id="fileName"></p>
+                                <p class="file-size" id="fileSize"></p>
+                            </div>
+                        </div>
+                        <button class="btn-remove" id="removeFileBtn" aria-label="حذف">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+                    <button class="btn btn-primary lp-generate" id="generateBtn" disabled>ابدأ بناء الجدول</button>
+                </div>
+            </details>
+        </main>
 
         <footer class="footer">
             <p>أداة طلابية مستقلة، لا تتبع الجامعة</p>
@@ -102,12 +193,12 @@
         <span class="toast-message" id="toastMessage"></span>
     </div>
 
-    <!-- Script Modal -->
+    <!-- يطلع إذا منع المتصفح النسخ التلقائي -->
     <div class="modal" id="scriptModal">
         <div class="modal-overlay" id="modalOverlay"></div>
         <div class="modal-content glass-card">
             <div class="modal-header">
-                <h3 class="modal-title">سكربت سحب المواد المطروحة</h3>
+                <h3 class="modal-title">السكربت</h3>
                 <button class="modal-close" id="modalCloseBtn">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -120,27 +211,12 @@
                     <pre id="scriptCode"></pre>
                 </div>
                 <div class="modal-actions">
-                    <button class="btn btn-primary" id="modalCopyBtn">
-                        <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                        </svg>
-                        نسخ السكربت
-                    </button>
-                    <button class="btn btn-secondary" id="modalDownloadBtn">
-                        <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
-                        </svg>
-                        تحميل السكربت
-                    </button>
+                    <button class="btn btn-primary" id="modalCopyBtn">انسخ السكربت</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="assets/js/import.js?v=20261217q"></script>
-    <script src="assets/js/home.js?v=20261217q"></script>
+    <script src="assets/js/home.js?v=20261217r"></script>
 </body>
 </html>
