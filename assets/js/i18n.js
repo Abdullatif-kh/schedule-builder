@@ -5,6 +5,22 @@
 
 const EN = {
     // shared
+    'إبقاء الجلسة': 'Keep session alive',
+    'إخفاء المعدل من الواجهة': 'Hide GPA on dashboard',
+    'أول شيء تحتاج تثبّت الإضافة.': 'First, you need to install the extension.',
+    'اسحب من جديد': 'Get courses again',
+    'اضغط «ثبّتها من المتجر»': 'Click “Get it from the store”',
+    'إضافة إلى Chrome': 'Add to Chrome',
+    'اضغط «إضافة إلى Chrome»': 'Click “Add to Chrome”',
+    'اضغط أيقونة الإضافة فوق في المتصفح': 'Click the extension icon at the top of your browser',
+    'سجّل رقمك وكلمة المرور، ووافق على الشرط، وبعدها «حفظ»': 'Enter your ID and password, accept the terms, then press “Save”',
+    'اضغط «سحب المواد والانتقال إلى منظم الجدول»، أو Alt+S': 'Click “Get courses and open Schedule Builder”, or press Alt+S',
+    'الرقم الجامعي': 'University ID',
+    'كلمة المرور': 'Password',
+    'أوافق على حفظ بياناتي مشفّرة على جهازي': 'I agree to store my details encrypted on my device',
+    'حفظ': 'Save',
+    'سحب المواد والانتقال إلى منظم الجدول': 'Get courses and open Schedule Builder',
+    'الحساب المحفوظ': 'Saved account',
     'ارفع ملف المواد المطروحة أول، وبعدها ملف المواد المسجلة': 'Upload the offered courses file first, then the registered one',
     'تمت إضافة شعبك المسجلة': 'Your registered sections were added',
     'في': 'In',
@@ -387,7 +403,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261218a';
+const BUILD = '20261218c';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

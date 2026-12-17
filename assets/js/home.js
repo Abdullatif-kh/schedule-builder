@@ -204,6 +204,7 @@ function removeFile() {
     elements.uploadZone.style.display = 'block';
     elements.generateBtn.disabled = true;
     elements.resume.hidden = true;
+    delete document.documentElement.dataset.hasData;
     sessionStorage.removeItem('courseData');
     try { localStorage.removeItem('courseData'); } catch (e) { /* storage blocked */ }
 }
@@ -225,6 +226,7 @@ function formatFileSize(bytes) {
 // Step 3 becomes a shortcut when courses are already waiting
 function showResume() {
     elements.resume.hidden = false;
+    document.documentElement.dataset.hasData = '1';
 }
 
 function adoptExtensionData() {

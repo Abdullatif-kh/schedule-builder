@@ -6,7 +6,7 @@
     --font: "Segoe UI", system-ui, -apple-system, Tahoma, sans-serif;
 
     --bg: #0a0a11;
-    --glow: rgb(0 102 255 / .16);
+    --glow: rgb(0 102 255 / .07);
     --text: #f4f4f6;
     --muted: #b4b4c2;
     --border: #858597;
@@ -41,7 +41,7 @@
     color-scheme: light;
 
     --bg: #e9e9ee;
-    --glow: rgb(0 102 255 / .12);
+    --glow: rgb(0 102 255 / .05);
     --text: #0a0a11;
     --muted: #50505a;
     --border: #7d7d88;
@@ -1777,7 +1777,7 @@ body::before {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(120% 55% at 0% 100%, var(--glow), transparent 70%);
+    background: radial-gradient(85% 38% at 0% 100%, var(--glow), transparent 70%);
 }
 
 body {
@@ -2926,7 +2926,7 @@ body {
     }
 }
 
-/* الصفحة الرئيسية: شاشة وحدة */
+/* الصفحة الرئيسية */
 .lp {
     display: flex;
     flex-direction: column;
@@ -2937,69 +2937,60 @@ body {
     padding: 16px 28px 20px;
 }
 
+/* بدون الإضافة: الشرح على جنب. معها: عمود واحد بس. المحتوى ما يتوسط عمودياً
+   عشان فتح «طريقة ثانية» ينزّل الكلام وحده وما يحرك شي ثاني. */
 .lp-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+    align-items: start;
     width: 100%;
-    max-width: 620px;
-    margin: auto;
-    padding: 8px 0 24px;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: clamp(20px, 10vh, 100px) 0 24px;
+}
+
+html[data-iu-extension] .lp-hero {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+}
+
+.lp-content {
+    min-width: 0;
 }
 
 .lp-title {
-    margin-bottom: 34px;
+    margin-bottom: 28px;
     font-size: clamp(24px, 3.2vw, 34px);
     font-weight: 600;
     line-height: 1.4;
     text-wrap: balance;
 }
 
-/* الخطوات */
-.lp-steps {
-    display: grid;
-    gap: 14px;
-    list-style: none;
-}
-
-.lp-steps li {
-    display: grid;
-    grid-template-columns: 38px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 16px;
-    min-height: 56px;
-}
-
-.lp-num {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: var(--surface);
+.lp-lead {
+    margin: -16px 0 28px;
     color: var(--muted);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 16px;
 }
 
-.lp-steps li:first-child .lp-num {
-    background: var(--primary);
-    color: var(--on-primary);
-}
-
-.lp-steps h2 {
-    font-size: 17px;
-    font-weight: 600;
+/* الأزرار حسب حالة الزائر */
+.lp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .lp-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 44px;
-    padding: 0 22px;
+    height: 46px;
+    padding: 0 24px;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: transparent;
     color: var(--text);
-    font: 600 14px var(--font);
+    font: 600 14.5px var(--font);
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
@@ -3010,19 +3001,37 @@ body {
     background: var(--surface);
 }
 
-.lp-btn.is-primary {
+.lp-btn[hidden] {
+    display: none;
+}
+
+.lp-btn.is-primary,
+html[data-iu-extension]:not([data-has-data]) #refreshBtn,
+html[data-iu-extension][data-has-data] #resume {
     border-color: var(--primary);
     background: var(--primary);
     color: var(--on-primary);
 }
 
-.lp-btn.is-primary:hover {
+.lp-btn.is-primary:hover,
+html[data-iu-extension]:not([data-has-data]) #refreshBtn:hover,
+html[data-iu-extension][data-has-data] #resume:hover {
     border-color: var(--primary-hover);
     background: var(--primary-hover);
 }
 
-.lp-btn[hidden] {
+/* مع الإضافة وعنده مواد: «كمّل للمنظم» أول، و«اسحب من جديد» ثانوي */
+html[data-iu-extension][data-has-data] #resume {
+    order: -1;
+}
+
+#refreshBtn .t-again,
+html[data-has-data] #refreshBtn .t-first {
     display: none;
+}
+
+html[data-has-data] #refreshBtn .t-again {
+    display: inline;
 }
 
 html[data-iu-extension] .lp-when-no-ext,
@@ -3137,7 +3146,8 @@ html:not([data-iu-extension]) .lp-when-ext {
 }
 
 .lp .footer {
-    padding-top: 8px;
+    margin-top: auto;
+    padding-top: 24px;
 }
 
 .footer a {
@@ -3145,20 +3155,665 @@ html:not([data-iu-extension]) .lp-when-ext {
 }
 
 /* تباين أعلى في المظهر الفاتح */
-:root[data-theme="light"] .lp-num,
-:root[data-theme="light"] .lp-steps li:first-child .lp-num {
-    background: #0a0a11;
-    color: #fff;
+:root[data-theme="light"] .lp-btn {
+    border-color: #0a0a11;
 }
 
-:root[data-theme="light"] .lp-btn:not(.is-primary) {
-    border-color: #0a0a11;
+:root[data-theme="light"] .lp-btn.is-primary,
+:root[data-theme="light"][data-iu-extension]:not([data-has-data]) #refreshBtn,
+:root[data-theme="light"][data-iu-extension][data-has-data] #resume {
+    border-color: var(--primary);
 }
 
 :root[data-theme="light"] .lp-avail > p,
 :root[data-theme="light"] .lp-avail .lp-small,
-:root[data-theme="light"] .lp-alt summary {
+:root[data-theme="light"] .lp-alt summary,
+:root[data-theme="light"] .lp-lead {
     color: #3a3a44;
+}
+
+/* ===== الشرح المتحرك: يتغير مع المظهر واللغة، وكله CSS بدون فيديو ===== */
+.lp-guide {
+    --gd-frame: #26272b;
+    --gd-bar: #35363a;
+    --gd-url: #202124;
+    --gd-page: #17171c;
+    --gd-text: #e8eaed;
+    --gd-sub: #9aa0a6;
+    --gd-sk: #2b2c33;
+    --gd-border: rgb(255 255 255 / .08);
+    --pp-bg: #0a0a11;
+    --pp-surface: #1c1c25;
+    --pp-hover: #2b2b38;
+    --pp-text: #f4f4f6;
+    --pp-muted: #b4b4c2;
+    --pp-border: #858597;
+    --pp-accent: #5c9dff;
+    position: sticky;
+    top: 24px;
+    min-width: 0;
+}
+
+:root[data-theme="light"] .lp-guide {
+    --gd-frame: #dee1e6;
+    --gd-bar: #ffffff;
+    --gd-url: #eef0f3;
+    --gd-page: #ffffff;
+    --gd-text: #202124;
+    --gd-sub: #5f6368;
+    --gd-sk: #e3e5e9;
+    --gd-border: rgb(10 10 17 / .14);
+    --pp-bg: #ffffff;
+    --pp-surface: #eeeef0;
+    --pp-hover: #e2e2e8;
+    --pp-text: #0a0a11;
+    --pp-muted: #50505a;
+    --pp-border: #7d7d88;
+    --pp-accent: #005ce6;
+}
+
+.gd-stage {
+    position: relative;
+    aspect-ratio: 480 / 350;
+    overflow: hidden;
+    border: 1px solid var(--gd-border);
+    border-radius: 18px;
+    background: var(--gd-frame);
+    box-shadow: 0 24px 60px -30px rgb(0 0 0 / .55);
+    font-family: var(--font);
+    transition: opacity .35s;
+}
+
+.gd-stage.is-resetting {
+    opacity: 0;
+}
+
+.gd-browser {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 46px 1fr;
+}
+
+.gd-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--gd-bar);
+}
+
+.gd-dots3 {
+    display: flex;
+    gap: 5px;
+}
+
+.gd-dots3 i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--gd-sk);
+}
+
+.gd-url {
+    position: relative;
+    flex: 1;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--gd-url);
+    color: var(--gd-sub);
+    font-size: 11px;
+    direction: ltr;
+}
+
+.gd-url b {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-weight: 400;
+    transition: opacity .3s;
+}
+
+.gd-url .u2,
+.gd-stage[data-page="2"] .gd-url .u1 {
+    opacity: 0;
+}
+
+.gd-stage[data-page="2"] .gd-url .u2 {
+    opacity: 1;
+}
+
+.gd-icons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gd-icons i {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    font-style: normal;
+}
+
+.gd-puzzle {
+    color: var(--gd-sub);
+}
+
+.gd-puzzle svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.gd-ext {
+    background: #111;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    opacity: 0;
+    transform: scale(.4);
+    transition: opacity .3s, transform .35s cubic-bezier(.2, .8, .3, 1.4);
+}
+
+.gd-stage.is-added .gd-ext {
+    opacity: 1;
+    transform: none;
+}
+
+.gd-stage.popup-open .gd-ext {
+    box-shadow: 0 0 0 3px rgb(0 92 230 / .35);
+}
+
+/* الصفحتان فوق بعض، وتتبدلان بشفافية */
+.gd-pages {
+    display: grid;
+    background: var(--gd-page);
+    color: var(--gd-text);
+}
+
+.gd-page {
+    grid-area: 1 / 1;
+    padding: 30px 28px;
+    transition: opacity .3s;
+}
+
+.gd-page.p2,
+.gd-stage[data-page="2"] .gd-page.p1 {
+    opacity: 0;
+}
+
+.gd-stage[data-page="2"] .gd-page.p2 {
+    opacity: 1;
+}
+
+.gd-sk {
+    display: block;
+    height: 9px;
+    margin-bottom: 11px;
+    border-radius: 5px;
+    background: var(--gd-sk);
+}
+
+.gd-pbtn {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    margin-top: 10px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: #005ce6;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    transition: transform .12s;
+}
+
+.gd-store {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 26px;
+    direction: ltr;
+}
+
+.gd-app {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 13px;
+    background: #111;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.gd-store b {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.gd-store small {
+    color: var(--gd-sub);
+    font-size: 11px;
+}
+
+.gd-add {
+    position: relative;
+    display: grid;
+    margin-inline-start: auto;
+    min-width: 118px;
+    height: 34px;
+    border-radius: 17px;
+    background: #0b57d0;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    transition: transform .12s;
+}
+
+.gd-add em {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    font-style: normal;
+    transition: opacity .25s;
+}
+
+.gd-add .a-done,
+.gd-stage.is-added .gd-add .a-add {
+    opacity: 0;
+}
+
+.gd-stage.is-added .gd-add .a-done {
+    opacity: 1;
+}
+
+.gd-stage.is-added .gd-add {
+    background: #188038;
+}
+
+/* نافذة الإضافة: نفس ألوان وشكل النافذة الحقيقية */
+.gd-popup {
+    position: absolute;
+    top: 48px;
+    right: 14px;
+    z-index: 3;
+    width: 268px;
+    padding: 10px 10px 12px;
+    border: 1px solid var(--pp-border);
+    border-radius: 14px;
+    background: var(--pp-bg);
+    color: var(--pp-text);
+    font-size: 11px;
+    line-height: 1.45;
+    box-shadow: 0 24px 50px -20px rgb(0 0 0 / .6);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity .25s, transform .3s, visibility .3s;
+}
+
+html[dir="rtl"] .gd-popup {
+    direction: rtl;
+}
+
+html[dir="ltr"] .gd-popup {
+    direction: ltr;
+}
+
+.gd-stage.popup-open .gd-popup {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.gp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 0 4px;
+    direction: ltr;
+    font-size: 11px;
+}
+
+.gp-chips {
+    display: flex;
+    gap: 5px;
+}
+
+.gp-chips i {
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--pp-surface);
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 600;
+}
+
+.gp-views {
+    display: grid;
+}
+
+.gp-view {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    transition: opacity .3s;
+}
+
+.gp-main,
+.gd-stage[data-view="main"] .gp-form {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.gd-stage[data-view="main"] .gp-main {
+    opacity: 1;
+}
+
+.gp-card {
+    display: grid;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: var(--pp-surface);
+}
+
+.gp-card label {
+    display: grid;
+    gap: 3px;
+    font-size: 10px;
+}
+
+.gp-in {
+    display: flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 12px;
+    border: 1px solid var(--pp-border);
+    border-radius: 999px;
+    background: var(--pp-bg);
+    font-size: 11px;
+    overflow: hidden;
+}
+
+.gp-in .ty {
+    display: inline-block;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+}
+
+.gd-stage.typing-id #gdId {
+    animation: gd-type 1s steps(9) forwards;
+    --w: 9ch;
+}
+
+.gd-stage.typing-pw #gdPw {
+    animation: gd-type .9s steps(8) forwards;
+    --w: 8ch;
+}
+
+.gd-stage.typed-id #gdId {
+    width: 9ch;
+}
+
+.gd-stage.typed-pw #gdPw {
+    width: 8ch;
+}
+
+.gp-consent {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--pp-muted);
+    font-size: 9.5px !important;
+}
+
+.gp-sw {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 17px;
+    border: 1px solid var(--pp-text);
+    border-radius: 999px;
+    background: var(--pp-bg);
+    transition: background .15s;
+}
+
+.gp-sw::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    inset-inline-start: 2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--pp-text);
+    transition: inset-inline-start .15s, background .15s;
+}
+
+.gd-stage.consented .gp-sw,
+.gp-sw.on {
+    border-color: var(--pp-accent);
+    background: #005ce6;
+}
+
+.gd-stage.consented .gp-sw::after,
+.gp-sw.on::after {
+    inset-inline-start: 15px;
+    background: #fff;
+}
+
+.gp-card .gp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 24px;
+    font-size: 10.5px;
+}
+
+.gp-save,
+.gp-scrape {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 32px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    transition: transform .12s;
+}
+
+.gp-save {
+    background: #005ce6;
+    color: #fff;
+}
+
+.gp-scrape {
+    background: var(--pp-surface);
+    padding-inline: 46px 12px;
+    font-size: 10px;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.gp-scrape kbd {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 2px 6px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font: 500 9px/1 var(--font);
+    direction: ltr;
+}
+
+html[dir="rtl"] .gp-scrape kbd {
+    right: 8px;
+}
+
+html[dir="ltr"] .gp-scrape kbd {
+    left: 8px;
+}
+
+.gd-stage[data-view="main"] .gp-scrape {
+    background: #005ce6;
+    color: #fff;
+}
+
+.gp-account small {
+    display: block;
+    color: var(--pp-muted);
+    font-size: 9.5px;
+}
+
+.gp-account {
+    display: block;
+    padding: 8px 14px;
+}
+
+.pressed {
+    transform: scale(.95);
+}
+
+/* مؤشر الفأرة */
+.gd-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    width: 0;
+    height: 0;
+    transform: translate(70%, 110%);
+    transition: transform .9s cubic-bezier(.45, 0, .2, 1);
+    pointer-events: none;
+}
+
+.gd-cursor svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 18px;
+    height: 22px;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / .45));
+}
+
+.gd-cursor .rip {
+    position: absolute;
+    top: -14px;
+    left: -14px;
+    width: 28px;
+    height: 28px;
+    border: 2px solid #5c9dff;
+    border-radius: 50%;
+    opacity: 0;
+}
+
+.gd-cursor.click .rip {
+    animation: gd-rip .4s ease-out;
+}
+
+.gd-stage.is-static .gd-cursor {
+    display: none;
+}
+
+/* الشرح تحت الرسم */
+.gd-caption {
+    margin-top: 16px;
+    min-height: 3em;
+    color: var(--text);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.gd-caption span {
+    display: none;
+}
+
+.lp-guide[data-beat="1"] .gd-caption span:nth-child(1),
+.lp-guide[data-beat="2"] .gd-caption span:nth-child(2),
+.lp-guide[data-beat="3"] .gd-caption span:nth-child(3),
+.lp-guide[data-beat="4"] .gd-caption span:nth-child(4),
+.lp-guide[data-beat="5"] .gd-caption span:nth-child(5) {
+    display: inline;
+}
+
+.gd-dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.gd-dot {
+    width: 24px;
+    height: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: var(--surface-hover);
+    cursor: pointer;
+    transition: background .2s, width .2s;
+}
+
+.lp-guide[data-beat="1"] .gd-dot:nth-child(1),
+.lp-guide[data-beat="2"] .gd-dot:nth-child(2),
+.lp-guide[data-beat="3"] .gd-dot:nth-child(3),
+.lp-guide[data-beat="4"] .gd-dot:nth-child(4),
+.lp-guide[data-beat="5"] .gd-dot:nth-child(5) {
+    width: 38px;
+    background: var(--primary);
+}
+
+@keyframes gd-type {
+    to { width: var(--w); }
+}
+
+@keyframes gd-rip {
+    from { opacity: .9; transform: scale(.3); }
+    to { opacity: 0; transform: scale(1.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gd-cursor,
+    .gd-popup,
+    .gd-page,
+    .gp-view,
+    .gd-ext {
+        transition: none;
+    }
+}
+
+@media (max-width: 960px) {
+    .lp-hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .lp-guide {
+        display: none;
+    }
 }
 
 @media (max-width: 560px) {
@@ -3167,27 +3822,19 @@ html:not([data-iu-extension]) .lp-when-ext {
     }
 
     .lp-hero {
-        padding: 16px 0;
+        padding: 24px 0 16px;
     }
 
     .lp-title {
-        margin-bottom: 24px;
+        margin-bottom: 22px;
     }
 
-    .lp-steps li {
-        grid-template-columns: 34px minmax(0, 1fr);
-        gap: 4px 12px;
+    .lp-lead {
+        margin-top: -10px;
     }
 
-    .lp-num {
-        width: 34px;
-        height: 34px;
-    }
-
-    .lp-steps .lp-btn {
-        grid-column: 2;
-        justify-self: start;
-        height: 40px;
+    .lp-actions .lp-btn {
+        flex: 1 1 100%;
     }
 
     .lp-avail {
