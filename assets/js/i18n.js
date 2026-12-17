@@ -5,6 +5,7 @@
 
 const EN = {
     // shared
+    'كل جداولك الممكنة بضغطة زر': 'Every possible schedule, one click away',
     'تفتح موقع الجامعة وتسحب موادك، وترجعك هنا على طول.': 'It opens the university site, pulls your courses and brings you right back here.',
     'الجدول 1': 'Schedule 1',
     '5 مواد': '5 courses',
@@ -383,7 +384,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217w';
+const BUILD = '20261217x';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
