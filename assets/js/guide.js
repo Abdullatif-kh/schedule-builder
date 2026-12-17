@@ -1,10 +1,10 @@
-// الشرح المتحرك في الصفحة الرئيسية، يطلع بس لمن ما تكون الإضافة مثبتة.
+// الشرح المتحرك في الصفحة الرئيسية، يطلع للكل.
 // بدون فيديو: كله عناصر وCSS في الصفحة نفسها (متصفح ومتجر كروم ونافذة الإضافة).
 // خمس خطوات تتكرر: زر التثبيت ← متجر كروم ← أيقونة الإضافة ← بياناتك ← سحب المواد.
 // الكاميرا تقرّب على كل خطوة، والمؤشر يتحرك لمكان الضغطة.
 (function () {
     const root = document.getElementById('guide');
-    if (!root || document.documentElement.dataset.iuExtension) return;
+    if (!root) return;
 
     const stage = document.getElementById('gdStage');
     const world = document.getElementById('gdWorld');

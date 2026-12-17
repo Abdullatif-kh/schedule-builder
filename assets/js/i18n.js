@@ -5,6 +5,12 @@
 
 const EN = {
     // shared
+    'إضافة للمتصفح تخدمك في موقع الجامعة، من الدخول لين الجدول.': 'A browser extension that helps you on the university site, from sign-in to your schedule.',
+    'تسحب موادك من موقع الجامعة بضغطة زر، وتفتح لك منظم الجدول': 'Pulls your courses from the university site with one click and opens Schedule Organizer',
+    'تسجيل دخول سريع: تحفظ بياناتك مشفّرة على جهازك وتعبّيها لك': 'Quick sign-in: keeps your details encrypted on your device and fills them in for you',
+    'أزرار سريعة لصفحات الجامعة، لكل زر اختصاره': 'Quick buttons for the university pages, each with its own shortcut',
+    'إبقاء الجلسة، وإخفاء المعدل من الواجهة': 'Keeps your session alive, and hides your GPA on screen',
+    'الإضافة مثبتة عندك.': 'The extension is installed.',
     'إضافة للمتصفح': 'Extension',
     'EN': 'ع',
     'تسجيل دخول سريع': 'Quick sign in',
@@ -421,7 +427,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261218d';
+const BUILD = '20261218e';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
