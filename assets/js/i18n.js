@@ -5,36 +5,24 @@
 
 const EN = {
     // shared
-    'للطلاب في الجامعة الإسلامية': 'For students at the Islamic University',
-    'اختر موادك، ويطلع لك كل جدول': 'Pick your courses, get every schedule',
-    'بلا تعارض': 'with no conflicts',
-    'ما فيه تعارض': 'No conflicts',
-    'تسحب موادك من موقع الجامعة بضغطة زر، وتطلع لك كل الجداول الممكنة، وترتبها على كيفك: بدري أو متأخر، مع استراحة غداء، ومع دكاترتك المفضلين.': 'Pull your courses from the university site with one click, get every possible schedule, and sort them your way: early or late, with a lunch break, with your preferred instructors.',
-    'حمّلها رسمياً من متجر إضافات كروم': 'Get it officially from the Chrome Web Store',
-    'اسحب موادي': 'Get my courses',
-    'منشورة رسمياً على متجر Chrome Web Store. تثبتها مرة وحدة بس.': 'Officially published on the Chrome Web Store. You install it once.',
-    'الإضافة مثبتة عندك. اضغط الزر وتفتح لك موقع الجامعة وتسحب موادك.': 'The extension is installed. Press the button and it opens the university site and pulls your courses.',
-    'كمّل للمنظم': 'Continue to the organizer',
-    'كيف تبدأ': 'How to start',
+    'اختر موادك، ويطلع لك كل جدول بلا تعارض': 'Pick your courses, get every schedule with no conflicts',
+    'تسحب موادك من موقع الجامعة بضغطة زر، وترتبها على كيفك.': 'Pull your courses from the university site with one click, and arrange them your way.',
     'ثبّت الإضافة': 'Install the extension',
-    'حمّلها من متجر الإضافات الرسمي، ويكفي مرة وحدة.': 'Get it from the official extension store. Once is enough.',
-    'اضغط «اسحب موادي»': 'Press “Get my courses”',
-    'تفتح لك موقع الجامعة وتسحب المواد المطروحة وشعبك المسجلة، وترجعك هنا.': 'It opens the university site, pulls the offered courses and your registered sections, and brings you back here.',
+    'مرة وحدة من متجر كروم الرسمي.': 'Once, from the official Chrome Web Store.',
+    'ثبّتها من المتجر': 'Get it from the store',
+    'مثبتة': 'Installed',
+    'اسحب موادك': 'Pull your courses',
+    'تفتح موقع الجامعة وتسحب موادك، وترجعك هنا.': 'It opens the university site, pulls your courses and brings you back here.',
+    'اسحب موادي': 'Get my courses',
     'رتّب جدولك': 'Arrange your schedule',
-    'اختر موادك والأوقات اللي تناسبك، ويطلع لك كل جدول ممكن.': 'Pick your courses and the times that suit you, and get every possible schedule.',
-    'وش تسوي الأداة': 'What the tool does',
-    'كل الجداول الممكنة': 'Every possible schedule',
-    'تختار المواد، وتطلع لك كل التركيبات بدون أي تعارض في الأوقات.': 'Pick the courses and get every combination with no time conflicts.',
-    'ترتيب على كيفك': 'Sorted your way',
-    'رتبها حسب الوقت، وحط استراحة غداء، وقدّم الدكاترة اللي تفضلهم.': 'Sort by time, add a lunch break, and put your preferred instructors first.',
-    'تعرف متى تنفتح الشعب أو تنقفل بدون ما تعيد السحب.': 'Know when sections open or close without pulling again.',
-    'صورة أو رابط': 'An image or a link',
-    'احفظ جدولك صورة، أو أرسله لخويك برابط.': 'Save your schedule as an image, or send it to a friend as a link.',
-    'تشتغل على متصفحك': 'Works in your browser',
-    'الإضافة تشتغل على كل المتصفحات المبنية على كروميوم، وتحملها من نفس رابط المتجر.': 'The extension works in every Chromium-based browser, and you get it from the same store link.',
-    'متصفحات Firefox وSafari ما تدعمها الإضافة حالياً.': 'Firefox and Safari are not supported for now.',
-    'وفي Opera ثبّت أول إضافة': 'In Opera, first install the',
-    'من متجرهم.': 'add-on from their store.',
+    'يطلع لك كل جدول ممكن بلا تعارض.': 'Get every possible schedule with no conflicts.',
+    'كمّل للمنظم': 'Continue to the organizer',
+    'الإضافة متوفرة رسمياً على': 'The extension is officially available on',
+    'و': 'and',
+    'ما تدعمها الإضافة. وفي': 'are not supported. In',
+    'ثبّت أول': 'first install',
+    'من متجرهم.': 'from their store.',
+    'ثبّت الإضافة أول، فتحت لك صفحة المتجر': 'Install the extension first, the store page is open for you',
     'ما تبي تثبت الإضافة؟ في طريقة ثانية': 'Don’t want to install the extension? There is another way',
     'تنسخ سكربت وتشغله في موقع الجامعة، وبعدين ترفع الملف اللي يطلع لك هنا.': 'Copy a script, run it on the university site, then upload the file it gives you here.',
     'افتح موقع الجامعة ← النظام الأكاديمي': 'Open the university site → Academic system',
@@ -46,7 +34,6 @@ const EN = {
     'ارفع الملف هنا واضغط «ابدأ بناء الجدول»': 'Upload the file here and press “Start building”',
     'انسخ السكربت': 'Copy script',
     'السكربت': 'Script',
-    'ثبّت الإضافة أول، الزر الأزرق فوق': 'Install the extension first, the blue button above',
     'المواد اللي تبي تنزلها': 'Courses you want to take',
     'تدخل في احتمالات الجدول': 'Included when building schedules',
     'مادة صفرية: لازم تكون في كل جدول': 'Required: must be in every schedule',
@@ -391,7 +378,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217r';
+const BUILD = '20261217s';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

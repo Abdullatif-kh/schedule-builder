@@ -56,7 +56,6 @@ const elements = {
 
     // Saved courses strip and the extension button
     resume: document.getElementById('resume'),
-    resumeText: document.getElementById('resumeText'),
     refreshBtn: document.getElementById('refreshBtn'),
 
     // Generate button
@@ -180,7 +179,6 @@ function removeFile() {
     elements.fileInfo.style.display = 'none';
     elements.uploadZone.style.display = 'block';
     elements.generateBtn.disabled = true;
-    loadedLabel = null;
     elements.resume.hidden = true;
     sessionStorage.removeItem('courseData');
     try { localStorage.removeItem('courseData'); } catch (e) { /* storage blocked */ }
@@ -200,18 +198,10 @@ function formatFileSize(bytes) {
 // The extension writes the scraped JSON straight into sessionStorage and fires
 // `sb:extension-data`, so the student never touches a file.
 // ===============================================
-// Text of the "data ready" box, kept as a function so it follows the language
-let loadedLabel = null;
-
+// Step 3 becomes a shortcut when courses are already waiting
 function showResume() {
-    const [name, detail] = loadedLabel();
-    elements.resumeText.textContent = name + ' · ' + detail;
     elements.resume.hidden = false;
 }
-
-window.addEventListener('sb:lang', () => {
-    if (loadedLabel) showResume();
-});
 
 function adoptExtensionData() {
     const fromExtension = sessionStorage.getItem('courseData');
@@ -224,8 +214,6 @@ function adoptExtensionData() {
 
         courseData = parsed;
         const sectionCount = parsed.courses.length;
-        const title = fromExtension ? 'تم الاستلام من الإضافة' : 'موادك محفوظة';
-        loadedLabel = () => [t(title), t('{n} شعبة جاهزة', {n: sectionCount})];
         showResume();
         if (fromExtension) {
             writePref('courseData', stored);
@@ -241,14 +229,14 @@ function adoptExtensionData() {
 window.addEventListener('sb:extension-data', () => adoptExtensionData());
 
 // With the extension installed, bridge.js takes this click and starts the
-// scrape. Without it, the button only points the student to the install.
+// scrape. Without it, the button sends the student to the extension's store page.
 elements.refreshBtn.addEventListener('click', () => {
     if (document.documentElement.dataset.iuExtension) {
         showToast(t('جاري فتح موقع الجامعة...'), 'info');
         return;
     }
-    showToast(t('ثبّت الإضافة أول، الزر الأزرق فوق'), 'warning');
-    document.getElementById('storeBtn').focus();
+    showToast(t('ثبّت الإضافة أول، فتحت لك صفحة المتجر'), 'warning');
+    window.open(document.getElementById('storeBtn').href, '_blank', 'noopener');
 });
 
 // ===============================================
