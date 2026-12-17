@@ -16,7 +16,7 @@ let scraperSourcePromise = null;
 
 function getScraperSource() {
     if (!scraperSourcePromise) {
-        scraperSourcePromise = fetch(SCRAPER_FILE)
+        scraperSourcePromise = fetch(SCRAPER_FILE + '?v=' + BUILD)
             .then(response => {
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}`);
@@ -143,7 +143,13 @@ function handleFile(file) {
     const reader = new FileReader();
     reader.onload = (e) => {
         try {
-            courseData = JSON.parse(e.target.result);
+            const parsed = JSON.parse(e.target.result);
+            // The registered-sections file joins the courses already loaded
+            if (!Array.isArray(parsed.courses) && Array.isArray(parsed.registered)) {
+                mergeRegistered(parsed.registered);
+                return;
+            }
+            courseData = parsed;
             writePref('courseData', e.target.result);
             sessionStorage.removeItem('courseData');
             showToast(t('تم تحميل الملف بنجاح'), 'success');
@@ -155,6 +161,24 @@ function handleFile(file) {
         }
     };
     reader.readAsText(file);
+}
+
+// Adds the student's registered sections to the courses saved earlier
+function mergeRegistered(list) {
+    let data = null;
+    try { data = JSON.parse(sessionStorage.getItem('courseData') || readPref('courseData')); } catch (e) { /* none */ }
+    if (!data || !Array.isArray(data.courses)) {
+        showToast(t('ارفع ملف المواد المطروحة أول، وبعدها ملف المواد المسجلة'), 'error');
+        removeFile();
+        return;
+    }
+    data.registered = list;
+    const text = JSON.stringify(data);
+    if (sessionStorage.getItem('courseData')) sessionStorage.setItem('courseData', text);
+    writePref('courseData', text);
+    courseData = data;
+    elements.generateBtn.disabled = false;
+    showToast(t('تمت إضافة شعبك المسجلة'), 'success');
 }
 
 // Switch the upload card into the "file loaded" state

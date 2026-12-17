@@ -5,6 +5,8 @@
 
 const EN = {
     // shared
+    'ارفع ملف المواد المطروحة أول، وبعدها ملف المواد المسجلة': 'Upload the offered courses file first, then the registered one',
+    'تمت إضافة شعبك المسجلة': 'Your registered sections were added',
     'في': 'In',
     'كل جداولك الممكنة بضغطة زر': 'Every possible schedule, one click away',
     'تفتح موقع الجامعة وتسحب موادك، وترجعك هنا على طول.': 'It opens the university site, pulls your courses and brings you right back here.',
@@ -38,7 +40,7 @@ const EN = {
     '. وإذا طلب منك المتصفح، اكتب': '. If the browser asks, type',
     'وانسخه مرة ثانية.': 'and copy it again.',
     'انتظر لين يكتمل، وينحفظ لك ملف JSON تلقائياً': 'Wait until it finishes, a JSON file is saved automatically',
-    'ارفع الملف هنا واضغط «ابدأ بناء الجدول»': 'Upload the file here and press “Start building”',
+    'ارفع الملف هنا واضغط «ابدأ بناء الجدول». وإذا تبي شعبك المسجلة، شغّله كمان في «المقررات المسجلة» وارفع ملفه بعد الأول.': 'Upload the file here and press “Start building”. For your registered sections, run it again on “Registered courses” and upload that file after the first.',
     'انسخ السكربت': 'Copy script',
     'السكربت': 'Script',
     'المواد اللي تبي تنزلها': 'Courses you want to take',
@@ -385,7 +387,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261217z';
+const BUILD = '20261217aa';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

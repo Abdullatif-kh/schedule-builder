@@ -86,7 +86,7 @@ Pick your courses and get every class schedule that fits without a conflict, bes
 │       ├── home.js         Home page
 │       ├── i18n.js         Arabic / English and theme
 │       ├── import.js       The bookmark importer
-│       └── scraper.js      Console script (legacy import)
+│       └── scraper.js      Console script (import without the extension)
 └── docs/screenshots
 ```
 
