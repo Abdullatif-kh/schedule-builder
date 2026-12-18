@@ -811,6 +811,11 @@ input[type="checkbox"] {
     scrollbar-color: var(--surface-hover) transparent;
 }
 
+/* مسافة للشريط الجانبي: على الجوال يرتسم فوق المحتوى ويقص حافة المواد */
+.courses-list {
+    padding-inline-end: 6px;
+}
+
 .course-item {
     padding: 10px 12px;
     background: var(--surface);
@@ -3142,6 +3147,20 @@ html:not([data-iu-extension]) .lp-when-ext {
     display: none;
 }
 
+/* بدون الإضافة: زر واحد كبير «ثبّتها من المتجر» وبس. «نظّم جدولك» يطلع بعد
+   ما يثبتها ويسحب موادك، حتى لو فيه مواد محفوظة من قبل في المتصفح */
+html:not([data-iu-extension]) #resume {
+    display: none;
+}
+
+html:not([data-iu-extension]) #storeBtn {
+    height: 56px;
+    min-width: 260px;
+    padding: 0 40px;
+    border-radius: 14px;
+    font-size: 17px;
+}
+
 /* المتصفحات */
 .lp-avail {
     margin-top: 28px;
@@ -4556,25 +4575,27 @@ button,
     scroll-snap-stop: always;
 }
 
+/* كل صورة مربعة ومصممة بخلفيتها، بنسخة للداكن ونسخة للفاتح */
 .lg-img {
-    display: grid;
-    place-items: center;
     aspect-ratio: 1 / 1;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 18px;
-    background: #0a0a11;
+    border-radius: 20px;
+    background: var(--surface);
 }
 
 .lg-img img {
     display: block;
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     -webkit-user-drag: none;
     user-select: none;
+}
+
+:root[data-theme="light"] .lg-img .g-dark,
+:root:not([data-theme="light"]) .lg-img .g-light {
+    display: none;
 }
 
 .lg-slide figcaption {
@@ -4816,4 +4837,39 @@ html[data-device]:not([data-iu-extension]) .lp-alt {
 
 .schedule-card.is-export .schedule-table {
     overflow: visible;
+}
+
+/* الجوال: أزرار تحت الخيارات في صفين مرتبين بدل زر لحاله في سطر */
+@media (max-width: 560px) {
+    .pin-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .pin-row #refreshBtn {
+        grid-column: 1 / -1;
+    }
+
+    .pin-row .btn {
+        width: 100%;
+        min-height: 44px;
+        justify-content: center;
+        padding-inline: 10px;
+    }
+
+}
+
+/* نقاط المعرض: الغير مختارة أوضح شوي في الفاتح */
+:root[data-theme="light"] .lg-dot::before {
+    background: #c9ccd6;
+}
+
+
+/* الجوال: الإشعار ينزل تحت الهيدر عشان ما يغطي أزرار اللغة والمظهر، وما يطلع أعرض من الشاشة */
+@media (max-width: 560px) {
+    .toast {
+        top: calc(env(safe-area-inset-top, 0px) + 72px);
+        max-width: calc(100vw - 32px);
+    }
 }
