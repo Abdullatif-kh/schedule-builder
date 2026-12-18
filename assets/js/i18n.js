@@ -5,6 +5,14 @@
 
 const EN = {
     // shared
+    'إضافة تسحب موادك من موقع الجامعة وتطلع لك كل جدول ممكن.': 'An extension that pulls your courses from the university site and gives you every possible schedule.',
+    'ادخل من الكمبيوتر أفضل.': 'It is best to open this from your computer.',
+    'افتح الموقع من Chrome أو Edge أو Brave على الكمبيوتر.': 'Open this site in Chrome, Edge or Brave on your computer.',
+    'اختر موادك والدكاترة اللي تفضلهم': 'Pick your courses and favourite instructors',
+    'كل جدول ممكن بلا تعارض': 'Every possible schedule, no conflicts',
+    'جدولك المسجل مرتب وواضح': 'Your registered schedule, neat and clear',
+    'سحب المواد وتسجيل دخول سريع بضغطة': 'Pull courses and sign in quickly with one click',
+    'بريك الغداء وخيارات الجدول على كيفك': 'Lunch break and schedule options, your way',
     'إضافة للمتصفح تخدمك في موقع الجامعة من الدخول لين الجدول، وتسحب موادك بضغطة زر.': 'A browser extension that helps you on the university site from sign-in to your schedule, and pulls your courses with one click.',
     'سحب المواد بضغطة زر، وأزرار سريعة، وتسجيل دخول سريع': 'Pull courses with one click, quick buttons, and quick sign-in',
     'نظّم جدولك': 'Organize your schedule',
@@ -434,7 +442,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261218g';
+const BUILD = '20261218h';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
@@ -490,6 +498,9 @@ function t(text, vars) {
         const saved = readPref('theme');
         if (saved === 'light') root.dataset.theme = 'light';
         else root.dataset.theme = 'dark';
+        // لون شريط الجوال فوق يتبع المظهر
+        const bar = document.querySelector('meta[name="theme-color"]');
+        if (bar) bar.content = root.dataset.theme === 'light' ? '#e9e9ee' : '#0a0a11';
     }
 
     function applyDirection() {

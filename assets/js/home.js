@@ -356,16 +356,85 @@ document.addEventListener('keydown', (e) => {
 // ===============================================
 // PAGE LOAD
 // ===============================================
+const QUIET_KEY = 'iu_quiet_reload';
+const RELOAD_AT_KEY = 'iu_reload_at';
+
 window.addEventListener('load', () => {
-    document.body.style.opacity = '0';
-    setTimeout(() => {
-        document.body.style.transition = 'opacity 0.5s ease';
-        document.body.style.opacity = '1';
-    }, 100);
+    // After a quiet reload the page just appears, with no fade
+    let quiet = false;
+    try { quiet = sessionStorage.getItem(QUIET_KEY) === '1'; sessionStorage.removeItem(QUIET_KEY); } catch (e) { /* storage blocked */ }
+    if (!quiet) {
+        document.body.style.opacity = '0';
+        setTimeout(() => {
+            document.body.style.transition = 'opacity 0.5s ease';
+            document.body.style.opacity = '1';
+        }, 100);
+    }
 
     // The extension bridge may have already planted data before this ran
     adoptExtensionData();
 });
+
+// ===============================================
+// INSTALLING AND REMOVING THE EXTENSION
+// Chrome does not put an extension's scripts into tabs that were already open,
+// and a removed extension leaves its mark on the page. So this tab cannot tell
+// by itself when the extension appears or goes away. Instead, when the student
+// comes back to the tab, the page loads again quietly and sees the real state:
+//  - not installed: only after an install button was pressed (then up to three times)
+//  - installed: after being away a few seconds (the extension may have been removed)
+// ===============================================
+(function () {
+    const KEY = 'iu_install_wait';
+    const root = document.documentElement;
+    if (root.dataset.device && !root.dataset.iuExtension) return;   // phones and unsupported browsers
+
+    const installed = Boolean(root.dataset.iuExtension);
+    let hiddenAt = 0;
+
+    function quietReload() {
+        try { sessionStorage.setItem(QUIET_KEY, '1'); } catch (e) { /* storage blocked */ }
+        location.reload();
+    }
+
+    if (installed) {
+        try { sessionStorage.removeItem(KEY); } catch (e) { /* storage blocked */ }
+    } else {
+        // Any button or logo that opens the store
+        document.addEventListener('click', event => {
+            if (!event.target.closest || !event.target.closest('a[href*="chromewebstore.google.com"]')) return;
+            try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), n: 0 })); } catch (e) { /* storage blocked */ }
+        });
+    }
+
+    function cameBack() {
+        const away = hiddenAt ? Date.now() - hiddenAt : 0;
+        hiddenAt = 0;
+        if (installed) {
+            // Not more often than every 15 seconds, and not for a quick tab flip
+            let last = 0;
+            try { last = Number(sessionStorage.getItem(RELOAD_AT_KEY)) || 0; } catch (e) { /* none */ }
+            if (away < 3000 || Date.now() - last < 15000) return;
+            try { sessionStorage.setItem(RELOAD_AT_KEY, String(Date.now())); } catch (e) { return; }
+            quietReload();
+            return;
+        }
+        let wait = null;
+        try { wait = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { /* none */ }
+        // up to three loads, and only for half an hour after the click
+        if (!wait || Date.now() - wait.t > 30 * 60 * 1000 || wait.n >= 3) return;
+        wait.n += 1;
+        try { sessionStorage.setItem(KEY, JSON.stringify(wait)); } catch (e) { return; }
+        quietReload();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) hiddenAt = Date.now();
+        else cameBack();
+    });
+    window.addEventListener('blur', () => { if (!hiddenAt) hiddenAt = Date.now(); });
+    window.addEventListener('focus', () => { if (hiddenAt) cameBack(); });
+})();
 
 // ===============================================
 // Development console output

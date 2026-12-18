@@ -4334,17 +4334,81 @@ html[dir="ltr"] .gd-pop .rp {
     }
 }
 
+
+/* ===== موبايل ===== */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* بدون المربع الأزرق اللي يطلع لما تضغط بالإصبع */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* لمس سريع بدون تأخير ولا تكبير بالنقر مرتين */
+a,
+button,
+summary,
+label,
+select,
+input,
+[role="button"] {
+    touch-action: manipulation;
+}
+
+button,
+.btn,
+.lp-btn,
+.theme-toggle,
+.btn-back {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* حلقة التركيز تطلع للكيبورد بس */
+:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* أزرار أكبر للمس، وحواف الشاشة الآمنة (النوتش) */
+@media (pointer: coarse) {
+    .theme-toggle {
+        width: 44px;
+        height: 44px;
+    }
+
+    .btn-back {
+        min-height: 44px;
+    }
+}
+
+.lp {
+    overflow-x: clip;
+    padding-left: max(28px, env(safe-area-inset-left));
+    padding-right: max(28px, env(safe-area-inset-right));
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 560px) {
+    .lp {
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
+    }
+}
+
 /* الجوال والآيباد والمتصفحات اللي ما تدعم الإضافات */
 .lp-devnote,
-.lp-devshot {
+.lp-gallery,
+.lp-lead-dev {
     display: none;
 }
 
 .lp-devnote {
-    align-items: flex-start;
+    align-items: center;
     gap: 14px;
-    margin-bottom: 22px;
-    padding: 16px 18px;
+    margin-bottom: 4px;
+    padding: 14px 16px;
     border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--panel);
@@ -4354,7 +4418,6 @@ html[dir="ltr"] .gd-pop .rp {
     flex: none;
     width: 28px;
     height: 28px;
-    margin-top: 2px;
     fill: none;
     stroke: var(--accent);
     stroke-width: 1.8;
@@ -4364,35 +4427,166 @@ html[dir="ltr"] .gd-pop .rp {
 
 .lp-devnote b {
     display: block;
-    margin-bottom: 4px;
-    font-size: 16px;
+    margin-bottom: 2px;
+    font-size: 15.5px;
     font-weight: 600;
 }
 
 .lp-devnote p {
+    margin: 0;
     color: var(--muted);
     font-size: 13.5px;
-    line-height: 1.8;
+    line-height: 1.7;
 }
 
-.lp-devshot {
-    margin-top: 26px;
+/* معرض صور من الأداة، يتقلب باللمس ولحاله */
+.lp-gallery {
+    display: none;
+    margin-top: 22px;
 }
 
-.lp-devshot img {
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--line);
-    border-radius: 14px;
+.lg-wrap {
+    position: relative;
 }
 
-.lp-devshot .ld-light,
-:root[data-theme="light"] .lp-devshot .ld-dark {
+.lg-track {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.lg-track::-webkit-scrollbar {
     display: none;
 }
 
-:root[data-theme="light"] .lp-devshot .ld-light {
+.lg-slide {
+    flex: 0 0 100%;
+    margin: 0;
+    padding: 0 14px;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+}
+
+.lg-img {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #0a0a11;
+}
+
+.lg-img img {
     display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+.lg-slide figcaption {
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.lg-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.lg-dot {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    position: relative;
+}
+
+.lg-dot::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    inset-inline: 0;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-hover);
+    transition: background .2s;
+}
+
+.lg-dot.on::before {
+    background: var(--primary);
+}
+
+.lg-arrow {
+    display: none;
+    position: absolute;
+    top: calc(50% - 40px);
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.lg-arrow svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lg-prev {
+    inset-inline-start: 22px;
+}
+
+.lg-next {
+    inset-inline-end: 22px;
+}
+
+.lg-prev svg {
+    transform: rotate(180deg);
+}
+
+html[dir="rtl"] .lg-prev svg {
+    transform: none;
+}
+
+html[dir="rtl"] .lg-next svg {
+    transform: rotate(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lg-arrow {
+        display: grid;
+    }
+}
+
+/* على الجوال المعرض بعرض الشاشة كلها */
+@media (max-width: 700px) {
+    .lp-gallery {
+        margin-inline: calc(50% - 50vw);
+    }
 }
 
 html[data-device="mobile"] .lp-devnote .ld-browser,
@@ -4404,7 +4598,11 @@ html[data-device]:not([data-iu-extension]) .lp-devnote {
     display: flex;
 }
 
-html[data-device]:not([data-iu-extension]) .lp-devshot {
+html[data-device]:not([data-iu-extension]) .lp-lead-dev {
+    display: block;
+}
+
+html[data-device]:not([data-iu-extension]) .lp-gallery {
     display: block;
 }
 
@@ -4413,6 +4611,7 @@ html[data-device]:not([data-iu-extension]) .lp-hero {
     justify-content: center;
 }
 
+html[data-device]:not([data-iu-extension]) .lp-lead:not(.lp-lead-dev),
 html[data-device]:not([data-iu-extension]) .lp-guide,
 html[data-device]:not([data-iu-extension]) .lp-hint,
 html[data-device]:not([data-iu-extension]) .lp-actions,
