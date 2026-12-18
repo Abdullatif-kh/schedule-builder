@@ -5,6 +5,12 @@
 
 const EN = {
     // shared
+    'سحب المواد بضغطة زر، وأزرار سريعة، وتسجيل دخول سريع': 'Pull courses with one click, quick buttons, and quick sign-in',
+    'نظّم جدولك': 'Organize your schedule',
+    'الأداة تشتغل على متصفحات الكمبيوتر': 'The tool works in desktop browsers',
+    'ادخل من الكمبيوتر أفضل. الأداة إضافة لمتصفحات الكمبيوتر مثل Chrome وEdge وBrave، وما تشتغل على الجوال والآيباد.': 'It is best to open this from your computer. The tool is an extension for desktop browsers such as Chrome, Edge and Brave, and it does not run on phones or tablets.',
+    'متصفحك ما يدعم الأداة': 'Your browser does not support the tool',
+    'افتح الموقع من متصفح Chrome أو Edge أو Brave على الكمبيوتر.': 'Open this site in Chrome, Edge or Brave on your computer.',
     'إضافة للمتصفح تخدمك في موقع الجامعة، من الدخول لين الجدول.': 'A browser extension that helps you on the university site, from sign-in to your schedule.',
     'تسحب موادك من موقع الجامعة بضغطة زر، وتفتح لك منظم الجدول': 'Pulls your courses from the university site with one click and opens Schedule Organizer',
     'تسجيل دخول سريع: تحفظ بياناتك مشفّرة على جهازك وتعبّيها لك': 'Quick sign-in: keeps your details encrypted on your device and fills them in for you',
@@ -427,7 +433,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261218e';
+const BUILD = '20261218f';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

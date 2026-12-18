@@ -2972,11 +2972,11 @@ body {
     font-size: 16px;
 }
 
-/* وش تسوي الإضافة */
+/* وش تسوي الإضافة، في سطر واحد */
 .lp-feats {
     display: grid;
     gap: 12px;
-    margin-bottom: 26px;
+    margin-bottom: 22px;
     list-style: none;
 }
 
@@ -2984,7 +2984,7 @@ body {
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    font-size: 15px;
+    font-size: 14.5px;
     line-height: 1.6;
 }
 
@@ -3805,19 +3805,19 @@ html[dir="rtl"] .gd-tab .t1 {
     opacity: 1;
 }
 
-/* موقعنا (مصغّر) */
+/* موقعنا مصغّر، بنفس تصميم الصفحة الحالية */
 .gs-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 50px;
+    padding: 16px 56px;
 }
 
 .gs-brand {
     display: flex;
     align-items: center;
     gap: 9px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -3826,10 +3826,10 @@ html[dir="rtl"] .gd-tab .t1 {
     place-items: center;
     width: 28px;
     height: 28px;
-    border-radius: 7px;
+    border-radius: 8px;
     background: #111;
     color: #fff;
-    font-size: 8px;
+    font-size: 9px;
     font-style: normal;
     font-weight: 800;
 }
@@ -3842,60 +3842,128 @@ html[dir="rtl"] .gd-tab .t1 {
 .gs-tools i {
     display: grid;
     place-items: center;
-    min-width: 22px;
-    height: 22px;
-    border-radius: 11px;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 13px;
     background: var(--surface);
-    font-size: 8px;
+    font-size: 9px;
     font-style: normal;
     font-weight: 700;
 }
 
-.gs-main {
-    padding: 70px 130px 0;
+.gs-body {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+    gap: 46px;
+    padding: 28px 56px 0;
 }
 
-.gs-main h3 {
-    margin-bottom: 10px;
-    font-size: 36px;
+.gs-content h3 {
+    margin-bottom: 8px;
+    font-size: 28px;
     font-weight: 600;
     line-height: 1.4;
 }
 
-.gs-main p {
-    margin-bottom: 26px;
+.gs-content p {
+    margin: 0;
+}
+
+.gs-lead {
+    margin-bottom: 14px !important;
     color: var(--muted);
-    font-size: 17px;
+    font-size: 13px;
+}
+
+.gs-feat {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 14px !important;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.gs-feat i {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: var(--primary);
+}
+
+.gs-feat svg {
+    width: 9px;
+    height: 9px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.gs-hint {
+    margin-bottom: 8px !important;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .gs-btn {
     display: inline-flex;
     align-items: center;
-    height: 46px;
-    padding: 0 28px;
-    border-radius: 12px;
+    height: 36px;
+    padding: 0 22px;
+    border-radius: 10px;
     background: var(--primary);
     color: #fff;
-    font-size: 16px;
+    font-size: 13px;
     font-weight: 600;
     transition: transform .12s;
 }
 
-.gs-main .gs-av {
-    margin: 38px 0 12px;
-    font-size: 16px;
+.gs-content .gs-av {
+    margin: 22px 0 8px !important;
+    color: var(--muted);
+    font-size: 13px;
     font-weight: 600;
 }
 
 .gs-logos {
     display: flex;
-    gap: 12px;
+    gap: 10px;
 }
 
 .gs-logos img {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
 }
+
+/* مكان الشرح نفسه في الصفحة (مجرد شكل) */
+.gs-art {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    height: 250px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+}
+
+.gs-art i {
+    display: block;
+    height: 9px;
+    border-radius: 5px;
+    background: var(--surface-hover);
+}
+
+.gs-art i:nth-child(1) { width: 60%; }
+.gs-art i:nth-child(2) { width: 85%; }
+.gs-art i:nth-child(3) { width: 45%; }
 
 /* متجر كروم (مثل الحقيقي) */
 .gc-head {
@@ -4330,6 +4398,93 @@ html[dir="ltr"] .gd-pop .rp {
     .gd-ext {
         transition: none;
     }
+}
+
+/* الجوال والآيباد والمتصفحات اللي ما تدعم الإضافات */
+.lp-devnote,
+.lp-devshot {
+    display: none;
+}
+
+.lp-devnote {
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 22px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+}
+
+.lp-devnote svg {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-top: 2px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lp-devnote b {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.lp-devnote p {
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.8;
+}
+
+.lp-devshot {
+    margin-top: 26px;
+}
+
+.lp-devshot img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.lp-devshot .ld-light,
+:root[data-theme="light"] .lp-devshot .ld-dark {
+    display: none;
+}
+
+:root[data-theme="light"] .lp-devshot .ld-light {
+    display: block;
+}
+
+html[data-device="mobile"] .lp-devnote .ld-browser,
+html[data-device="browser"] .lp-devnote .ld-mobile {
+    display: none;
+}
+
+html[data-device]:not([data-iu-extension]) .lp-devnote {
+    display: flex;
+}
+
+html[data-device]:not([data-iu-extension]) .lp-devshot {
+    display: block;
+}
+
+html[data-device]:not([data-iu-extension]) .lp-hero {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+}
+
+html[data-device]:not([data-iu-extension]) .lp-guide,
+html[data-device]:not([data-iu-extension]) .lp-hint,
+html[data-device]:not([data-iu-extension]) .lp-actions,
+html[data-device]:not([data-iu-extension]) .lp-avail,
+html[data-device]:not([data-iu-extension]) .lp-alt {
+    display: none;
 }
 
 @media (max-width: 960px) {

@@ -4,9 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منظم الجدول - الجامعة الإسلامية</title>
+    <script>
+        // الجوال والآيباد ومتصفحات الكمبيوتر اللي ما تدعم الإضافات: صفحة مخصصة لهم
+        (function () {
+            var ua = navigator.userAgent || '';
+            var ipad = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+            var phone = /Android|iPhone|iPad|iPod|Mobile|CriOS|FxiOS|EdgiOS/i.test(ua) || ipad;
+            if (phone) document.documentElement.dataset.device = 'mobile';
+            else if (!/Chrome\//.test(ua)) document.documentElement.dataset.device = 'browser';
+        })();
+    </script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='23' fill='%23111'/%3E%3Cpath d='M28 30v40M45 30v26a14 14 0 0 0 28 0V30' fill='none' stroke='%23fff' stroke-width='10'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261218e">
-    <script src="assets/js/i18n.js?v=20261218e"></script>
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261218f">
+    <script src="assets/js/i18n.js?v=20261218f"></script>
 </head>
 <body>
     <div class="lp">
@@ -26,11 +36,18 @@
             <h1 class="lp-title">كل جداولك الممكنة بضغطة زر</h1>
             <p class="lp-lead">إضافة للمتصفح تخدمك في موقع الجامعة، من الدخول لين الجدول.</p>
 
+            <div class="lp-devnote">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+                <div>
+                    <b class="ld-mobile">الأداة تشتغل على متصفحات الكمبيوتر</b>
+                    <b class="ld-browser">متصفحك ما يدعم الأداة</b>
+                    <p class="ld-mobile">ادخل من الكمبيوتر أفضل. الأداة إضافة لمتصفحات الكمبيوتر مثل Chrome وEdge وBrave، وما تشتغل على الجوال والآيباد.</p>
+                    <p class="ld-browser">افتح الموقع من متصفح Chrome أو Edge أو Brave على الكمبيوتر.</p>
+                </div>
+            </div>
+
             <ul class="lp-feats">
-                <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></i><span>تسحب موادك من موقع الجامعة بضغطة زر، وتفتح لك منظم الجدول</span></li>
-                <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></i><span>تسجيل دخول سريع: تحفظ بياناتك مشفّرة على جهازك وتعبّيها لك</span></li>
-                <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></i><span>أزرار سريعة لصفحات الجامعة، لكل زر اختصاره</span></li>
-                <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></i><span>إبقاء الجلسة، وإخفاء المعدل من الواجهة</span></li>
+                <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></i><span>سحب المواد بضغطة زر، وأزرار سريعة، وتسجيل دخول سريع</span></li>
             </ul>
 
             <p class="lp-hint lp-when-no-ext">أول شيء تحتاج تثبّت الإضافة.</p>
@@ -39,7 +56,7 @@
             <div class="lp-actions">
                 <a class="lp-btn is-primary lp-when-no-ext" id="storeBtn" href="https://chromewebstore.google.com/detail/obfpbdffelpmlegimgafplkjfjokmpog" target="_blank" rel="noopener">ثبّتها من المتجر</a>
                 <button type="button" class="lp-btn lp-when-ext" id="refreshBtn"><span class="t-first">اسحب موادي</span><span class="t-again">اسحب من جديد</span></button>
-                <a class="lp-btn" id="resume" href="schedule-builder.html" hidden>كمّل للمنظم</a>
+                <a class="lp-btn" id="resume" href="schedule-builder.html" hidden>نظّم جدولك</a>
             </div>
 
             <div class="lp-avail">
@@ -91,6 +108,11 @@
                     <button class="btn btn-primary lp-generate" id="generateBtn" disabled>ابدأ بناء الجدول</button>
                 </div>
             </details>
+
+            <div class="lp-devshot">
+                <img class="ld-dark" src="assets/img/tool-dark.webp" width="840" height="640" alt="" loading="lazy">
+                <img class="ld-light" src="assets/img/tool-light.webp" width="840" height="640" alt="" loading="lazy">
+            </div>
           </div>
 
           <div class="lp-guide" id="guide" data-beat="1">
@@ -126,12 +148,17 @@
                                 <span class="gs-brand"><i>IU</i><b>منظم الجدول</b></span>
                                 <span class="gs-tools"><i>EN</i><i>&#9680;</i></span>
                             </div>
-                            <div class="gs-main">
-                                <h3>كل جداولك الممكنة بضغطة زر</h3>
-                                <p>أول شيء تحتاج تثبّت الإضافة.</p>
-                                <span class="gs-btn" id="gdLanding">ثبّتها من المتجر</span>
-                                <p class="gs-av">الإضافة متوفرة رسمياً على</p>
-                                <span class="gs-logos"><img src="assets/img/browsers/chrome.svg" alt=""><img src="assets/img/browsers/edge.svg" alt=""><img src="assets/img/browsers/brave.svg" alt=""><img src="assets/img/browsers/opera.svg" alt=""><img src="assets/img/browsers/vivaldi.svg" alt=""><img src="assets/img/browsers/arc.svg" alt=""></span>
+                            <div class="gs-body">
+                                <div class="gs-content">
+                                    <h3>كل جداولك الممكنة بضغطة زر</h3>
+                                    <p class="gs-lead">إضافة للمتصفح تخدمك في موقع الجامعة، من الدخول لين الجدول.</p>
+                                    <p class="gs-feat"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></i><span>سحب المواد بضغطة زر، وأزرار سريعة، وتسجيل دخول سريع</span></p>
+                                    <p class="gs-hint">أول شيء تحتاج تثبّت الإضافة.</p>
+                                    <span class="gs-btn" id="gdLanding">ثبّتها من المتجر</span>
+                                    <p class="gs-av">الإضافة متوفرة رسمياً على</p>
+                                    <span class="gs-logos"><img src="assets/img/browsers/chrome.svg" alt=""><img src="assets/img/browsers/edge.svg" alt=""><img src="assets/img/browsers/brave.svg" alt=""><img src="assets/img/browsers/opera.svg" alt=""><img src="assets/img/browsers/vivaldi.svg" alt=""><img src="assets/img/browsers/arc.svg" alt=""></span>
+                                </div>
+                                <div class="gs-art"><i></i><i></i><i></i></div>
                             </div>
                         </div>
 
@@ -263,7 +290,7 @@
         </div>
     </div>
 
-    <script src="assets/js/home.js?v=20261218e"></script>
-    <script src="assets/js/guide.js?v=20261218e"></script>
+    <script src="assets/js/home.js?v=20261218f"></script>
+    <script src="assets/js/guide.js?v=20261218f"></script>
 </body>
 </html>

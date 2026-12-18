@@ -5,6 +5,8 @@
 (function () {
     const root = document.getElementById('guide');
     if (!root) return;
+    // الجوال والمتصفحات اللي ما تدعم الإضافة: ما فيه شرح
+    if (document.documentElement.dataset.device && !document.documentElement.dataset.iuExtension) return;
 
     const stage = document.getElementById('gdStage');
     const world = document.getElementById('gdWorld');
@@ -30,9 +32,10 @@
 
     // ===== الكاميرا =====
     function camera(z, x, y) {
-        const k = stage.clientWidth / WORLD_W;
-        const s = k * z;
         const w = stage.clientWidth;
+        if (!w) return;   // الشرح مخفي (نافذة صغيرة)، لا نحسب شي
+        const k = w / WORLD_W;
+        const s = k * z;
         const h = stage.clientHeight;
         let tx = w / 2 - s * x;
         let ty = h / 2 - s * y;
@@ -46,6 +49,7 @@
     // مكان نقطة داخل عنصر بإحداثيات العالم، مهما كانت الكاميرا
     function where(id, fx, fy) {
         const w = world.getBoundingClientRect();
+        if (!w.width) return [WORLD_W / 2, WORLD_H / 2];
         const r = el(id).getBoundingClientRect();
         const f = WORLD_W / w.width;
         return [(r.left - w.left + r.width * fx) * f, (r.top - w.top + r.height * fy) * f];
@@ -244,19 +248,34 @@
         });
     });
 
+    // لما النافذة تصغر والشرح ينخفي نوقف الحركة، ولما يرجع نكمل من الخطوة اللي كنا فيها
+    let hidden = !stage.clientWidth;
+
     document.addEventListener('visibilitychange', () => {
-        if (still) return;
+        if (still || hidden) return;
         if (document.hidden) run++;
         else play(beat);
     });
 
-    window.addEventListener('resize', () => {
+    new ResizeObserver(() => {
+        if (!stage.clientWidth) {
+            hidden = true;
+            run++;
+            return;
+        }
+        if (hidden) {
+            hidden = false;
+            if (still) show(beat);
+            else play(beat);
+            return;
+        }
         stage.classList.add('no-anim');
         camera(cam.z, cam.x, cam.y);
         void world.offsetWidth;
         stage.classList.remove('no-anim');
-    });
+    }).observe(stage);
 
+    if (hidden) return;
     if (still) show(1);
     else play(1);
 })();
