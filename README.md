@@ -95,6 +95,7 @@ Before a large change, open an issue or get in touch first so we can agree on th
 
 This is an independent student project. It is not affiliated with or endorsed by the Islamic University of Madinah, and it does not register any course for you. Check your schedule on the university site before you rely on it.
 
-## Author
+## Authors
 
-[Abdullatif Alkhanbashi](https://github.com/Abdullatif-kh)
+- [Abdullatif Alkhanbashi](https://github.com/Abdullatif-kh), author
+- [Moayad Bahashwan](https://github.com/moayadbah), contributor
