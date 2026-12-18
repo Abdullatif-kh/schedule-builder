@@ -43,7 +43,6 @@ const DOM = {
     maxResults: document.getElementById('maxResults'),
     includeClosedSections: document.getElementById('includeClosedSections'),
     onlyFullSchedules: document.getElementById('onlyFullSchedules'),
-    hideIdenticalTimes: document.getElementById('hideIdenticalTimes'),
 
     // Registered sections
     registeredList: document.getElementById('registeredList'),
@@ -81,6 +80,11 @@ const DOM = {
     lunchMinutes: document.getElementById('lunchMinutes'),
     lateHour: document.getElementById('lateHour'),
     splitLab: document.getElementById('splitLab'),
+    splitRow: document.getElementById('splitRow'),
+    splitList: document.getElementById('splitList'),
+    splitEmpty: document.getElementById('splitEmpty'),
+    splitCourse: document.getElementById('splitCourse'),
+    splitAdd: document.getElementById('splitAdd'),
     loadMoreContainer: document.getElementById('loadMoreContainer'),
     loadMoreBtn: document.getElementById('loadMoreBtn'),
     loadMoreHint: document.getElementById('loadMoreHint'),
@@ -182,6 +186,7 @@ function loadCourseData(storedData) {
         setupEventListeners();
         setupAutoRefresh();
         restoreChoices();
+        renderSplit();
         selectForNewData(rawData);
         applyScrapedRegisteredSections(rawData);
         writePref('courseData', storedData);
@@ -203,9 +208,16 @@ function loadCourseData(storedData) {
 const CHOICES_KEY = 'sb_choices';
 const SAVED_FIELDS = ['minCredits', 'maxCredits', 'maxResults', 'lunchMode', 'lunchMinutes', 'lateHour'];
 
-// What the student sorts by, most important first
+// What the student sorts by, most important first.
+// "hours" starts chosen as number 1: before this was a chip, more courses were
+// always ranked first behind the student's back, and a student who put "fewest
+// days" first could not see why a schedule with more days sat on top. Now the
+// rule is on screen, and removing it hands the order to the student.
 const SORT_KEYS = ['days', 'gaps', 'early', 'late', 'open', 'doctors', 'hours'];
-let sortPriority = [];
+const DEFAULT_SORT = ['hours'];
+// Bumped when the meaning of saved sort choices changes (see restoreChoices)
+const SORT_VERSION = 2;
+let sortPriority = DEFAULT_SORT.slice();
 
 function renderSortChips() {
     DOM.sortChips.querySelectorAll('button[data-sort]').forEach(button => {
@@ -225,7 +237,7 @@ function renderLunch() {
 
 renderSortChips();
 renderLunch();
-const SAVED_CHECKS = ['includeClosedSections', 'onlyFullSchedules', 'hideIdenticalTimes', 'strictInstructors', 'splitLab',
+const SAVED_CHECKS = ['includeClosedSections', 'onlyFullSchedules', 'strictInstructors', 'splitLab',
     'day_1', 'day_2', 'day_3', 'day_4', 'day_5'];
 
 function saveChoices() {
@@ -234,6 +246,8 @@ function saveChoices() {
         mandatory: [...mandatoryCourses],
         instructors: [...preferredInstructors],
         sort: sortPriority,
+        sortVersion: SORT_VERSION,
+        split: [...splitCourses],
         registered: [...registeredSections],
         busy: busyTimes,
         fields: {},
@@ -266,6 +280,18 @@ function restoreChoices() {
     // Saved before the option was turned around
     if (choices.checks && choices.checks.allowPartialSchedules === false) DOM.onlyFullSchedules.checked = true;
     sortPriority = list(choices.sort).filter(key => SORT_KEYS.includes(key));
+    // Saved before "hours" was a chip: those students always had more hours
+    // ranked first without choosing it, so it is put in front to keep their
+    // results the same, now where they can see it and remove it.
+    if (choices.sortVersion !== SORT_VERSION && !sortPriority.includes('hours')) sortPriority.unshift('hours');
+    // 1000 and 2000 are no longer offered: nobody reads that far, and "no
+    // limit" costs nothing because the cards are drawn ten at a time.
+    if (!['100', '500', '0'].includes(DOM.maxResults.value)) DOM.maxResults.value = '500';
+    // Splitting used to apply to every course at once; keep that choice by
+    // starting from every course it could apply to.
+    splitCourses = Array.isArray(choices.split)
+        ? new Set(choices.split.filter(code => splittable(code)))
+        : new Set(DOM.splitLab.checked ? Object.keys(courseUnits).filter(splittable) : []);
     if (!['off', 'some', 'all'].includes(DOM.lunchMode.value)) DOM.lunchMode.value = 'off';
     renderSortChips();
     renderLunch();
@@ -275,6 +301,7 @@ function restoreChoices() {
     busyTimes = list(choices.busy).filter(b => b && b.day >= 0 && b.day <= 5 && b.from < b.to);
     renderRegistered();
     renderBusy();
+    renderSplit();
 
     syncSelectionInputs();
     updatePreferredInstructorsDisplay();
@@ -304,16 +331,21 @@ function selectForNewData(rawData) {
 
 const isPinned = () => readPref('sb_pinned') === '1';
 
+// The lock is drawn open until the student saves, then closed: the icon itself
+// says which state they are in, and a toast confirms the click did something.
 function renderPin() {
     const pinned = isPinned();
-    document.getElementById('pinBtn').setAttribute('aria-pressed', String(pinned));
-    document.getElementById('pinLabel').textContent = t(pinned ? 'اختياراتك محفوظة، اضغط لإلغاء الحفظ' : 'احفظ اختياراتي');
+    const button = document.getElementById('pinBtn');
+    button.setAttribute('aria-pressed', String(pinned));
+    document.getElementById('pinLabel').textContent = t(pinned ? 'اختياراتك محفوظة' : 'احفظ اختياراتي');
 }
 
 document.getElementById('pinBtn').addEventListener('click', () => {
-    writePref('sb_pinned', isPinned() ? '0' : '1');
+    const pinned = !isPinned();
+    writePref('sb_pinned', pinned ? '1' : '0');
     renderPin();
     saveChoices();
+    showToast(t(pinned ? 'تم حفظ اختياراتك' : 'تم إلغاء حفظ اختياراتك'), pinned ? 'success' : 'info');
 });
 window.addEventListener('sb:lang', renderPin);
 renderPin();
@@ -342,6 +374,7 @@ window.addEventListener('sb:lang', () => {
     filterInstructorList();
     setupRegisteredPicker();
     setupBusyTimes();
+    renderSplit();
     if (DOM.resultsSection.style.display !== 'none') {
         if (lastSchedules.length > 0) renderSchedules();
         else DOM.resultsSection.style.display = 'none';
@@ -491,7 +524,8 @@ function setupCourseUnits() {
 // ===============================================
 
 // Values the scraper writes when it could not read a real instructor name
-const UNKNOWN_INSTRUCTORS = new Set(['غير محدد', 'غير متاح', 'خطأ', 'معالج سابقاً']);
+// ("لم يحدد من الكلية" is what the portal shows before a section gets its instructor)
+const UNKNOWN_INSTRUCTORS = new Set(['غير محدد', 'غير متاح', 'خطأ', 'معالج سابقاً', 'لم يحدد من الكلية']);
 
 // Normalize an instructor name so "د. محمد  علي" and "محمد علي" match
 function normalizeInstructor(name) {
@@ -683,6 +717,25 @@ function setupEventListeners() {
     });
 
     DOM.busyAdd.addEventListener('click', addBusyTime);
+
+    DOM.splitLab.addEventListener('change', renderSplit);
+    DOM.splitAdd.addEventListener('click', () => {
+        const code = DOM.splitCourse.value;
+        if (!code) {
+            showToast(t('اختر المادة أول'), 'error');
+            return;
+        }
+        splitCourses.add(code);
+        renderSplit();
+        saveChoices();
+    });
+    DOM.splitList.addEventListener('click', event => {
+        const button = event.target.closest('button[data-code]');
+        if (!button) return;
+        splitCourses.delete(button.dataset.code);
+        renderSplit();
+        saveChoices();
+    });
     DOM.busyList.addEventListener('click', event => {
         const button = event.target.closest('button[data-index]');
         if (!button) return;
@@ -716,12 +769,12 @@ function setupEventListeners() {
             : [...sortPriority, key];
         renderSortChips();
         saveChoices();
-        if (lastSchedules.length > 0) renderSchedules();
+        rerank();
     });
 
     DOM.lateHour.addEventListener('change', () => {
         saveChoices();
-        if (lastSchedules.length > 0) renderSchedules();
+        rerank();
     });
 
     document.getElementById('lunchChoices').addEventListener('click', event => {
@@ -736,7 +789,7 @@ function setupEventListeners() {
     DOM.loadMoreBtn.addEventListener('click', renderNextBatch);
 
     // Generate button
-    DOM.generateBtn.addEventListener('click', generateSchedules);
+    DOM.generateBtn.addEventListener('click', () => generateSchedules());
 
     // Registered after the handlers above, so the state is already updated
     const panel = document.querySelector('.controls-panel');
@@ -897,7 +950,46 @@ function registeredChanged() {
     renderRegistered();
     saveChoices();
     // Borders and ranking depend on it
-    if (lastSchedules.length > 0 && DOM.resultsSection.style.display !== 'none') renderSchedules();
+    if (DOM.resultsSection.style.display !== 'none') rerank();
+}
+
+// ===============================================
+// THEORY AND LAB FROM DIFFERENT SECTIONS
+// Most colleges tie a lab to its theory section. Some let a student take the
+// lab of another section, usually for one course only, so the student names
+// the courses instead of turning it on for everything: splitting a course with
+// n theory and n lab sections turns n ways of taking it into n x n, and doing
+// that for courses that cannot really be split only buries the real schedules.
+// ===============================================
+let splitCourses = new Set();
+
+// Only a course with a theory section tied to a lab, and more than one lab to
+// choose from, gives anything new when split.
+function splittable(code) {
+    const units = courseUnits[code] || [];
+    return units.some(unit => unit.theoretical && unit.practical) &&
+        new Set(units.filter(unit => unit.practical).map(unit => unit.practical.sectionId)).size > 1;
+}
+
+function courseName(code) {
+    const unit = (courseUnits[code] || [])[0];
+    return unit ? (unit.theoretical || unit.practical).name : code;
+}
+
+function renderSplit() {
+    DOM.splitRow.hidden = !DOM.splitLab.checked;
+    const chosen = [...splitCourses].filter(code => courseUnits[code]);
+    DOM.splitEmpty.hidden = chosen.length > 0;
+    DOM.splitList.innerHTML = chosen.map(code => `
+        <li>
+            <span>${courseName(code)}<small>${code}</small></span>
+            <button type="button" class="tag-remove" data-code="${code}" aria-label="${t('حذف')}" title="${t('حذف')}">${REMOVE_ICON}</button>
+        </li>`).join('');
+
+    const left = Object.keys(courseUnits).filter(code => splittable(code) && !splitCourses.has(code));
+    DOM.splitCourse.innerHTML = `<option value="">${t(left.length ? 'اختر المادة' : chosen.length ? 'أضفت كل المواد' : 'ما فيه مادة لها أكثر من شعبة عملي')}</option>` +
+        left.map(code => `<option value="${code}">${courseName(code)} (${code})</option>`).join('');
+    DOM.splitCourse.disabled = DOM.splitAdd.disabled = left.length === 0;
 }
 
 // ===============================================
@@ -1062,8 +1154,8 @@ function applyFreshSections(text) {
     }
 
     const list = sections => sections.slice(0, 3).map(x => `${x.name} ${x.sectionId}`).join('، ');
-    if (opened.length) showToast(t('انفتحت: {list}', {list: list(opened)}), 'success');
-    else if (closed.length) showToast(t('انقفلت: {list}', {list: list(closed)}), 'info');
+    if (opened.length) showToast(t('صارت مفتوحة: {list}', {list: list(opened)}), 'success');
+    else if (closed.length) showToast(t('صارت مغلقة: {list}', {list: list(closed)}), 'info');
     else if (added) showToast(t('فيه شعب جديدة، اضغط «توليد الجداول»'), 'info');
 }
 
@@ -1295,8 +1387,10 @@ function calculateDailyGaps(units) {
     return dailyGaps;
 }
 
-// Main schedule generation function
-function generateSchedules() {
+// Main schedule generation function. `quiet` is a search again after the sort
+// changed: no scrolling and no "done" message, the student is still looking
+// at the same list.
+function generateSchedules(quiet = false) {
     // Validation
     if (selectedCourses.size === 0) {
         showToast(t('يرجى اختيار مادة واحدة على الأقل'), 'error');
@@ -1325,14 +1419,16 @@ function generateSchedules() {
     }
     
     // Show loading state
+    const y = window.scrollY;
     DOM.loadingState.style.display = 'block';
-    DOM.resultsSection.style.display = 'none';
+    if (!quiet) DOM.resultsSection.style.display = 'none';
     
     // Start generation with small delay for UI update
     setTimeout(() => {
         try {
             const schedules = generateAllSchedulesComprehensive();
-            displayResults(schedules);
+            displayResults(schedules, quiet);
+            if (quiet) window.scrollTo(0, y);
         } catch (error) {
             console.error('Error generating schedules:', error);
             showToast(t('حدث خطأ أثناء توليد الجداول'), 'error');
@@ -1359,36 +1455,29 @@ function scheduleSignature(units) {
     return ids.sort().join('|');
 }
 
-// Shape of a schedule in the weekly grid: same courses at the same times.
-// Sections that differ only by number produce an identical grid, so this lets
-// us collapse them into a single result.
-function scheduleTimeSignature(units) {
-    const slots = [];
-
-    units.forEach(unit => {
-        [unit.theoretical, unit.practical].forEach(section => {
-            if (!section || !section.schedule || !section.schedule.sessions) return;
-            const who = `${section.code}|${section.type}|${normalizeInstructor(section.instructor)}|${isSectionAvailable(section)}`;
-            // A course with no times still makes the schedule a different one
-            if (section.schedule.sessions.length === 0) slots.push(`${who}@none`);
-            section.schedule.sessions.forEach(session => {
-                slots.push(`${who}@${session.day}:${session.startTime}-${session.endTime}`);
-            });
-        });
-    });
-
-    return slots.sort().join('|');
-}
-
 // Reason the last run produced nothing useful (shown in the empty state)
 let lastGenerationIssue = '';
-// True when there were too many combinations to check them all
+// True when the time ran out before every combination was checked
 let lastSearchCutShort = false;
+// How many valid schedules the last run found, all of them, not just the kept ones
+let lastFoundCount = 0;
+// True when the last run kept every schedule it found, so a new sort can be
+// done on what is in memory. False means only the best SEARCH_POOL were kept
+// for the sort at the time, and a new sort has to search again.
+let lastPoolComplete = true;
 
 // The university restaurant serves lunch from 10:30 to 14:00
 const LUNCH_FROM = 10 * 60 + 30;
 const LUNCH_TO = 14 * 60;
-const SEARCH_CAP = 200000;
+// The search checks every combination but keeps only the best SEARCH_POOL by
+// the current sort. It used to stop at the first 200,000 schedules it met and
+// sort only those: with 12 courses there are far more, and the ones it never
+// reached could include the best schedule. Keeping the best of all of them
+// costs the same memory and is always right. 50,000 is far more than anyone
+// scrolls through, and small enough to sort again in a blink.
+let SEARCH_POOL = 50000;
+// Time the search may take before it gives up and says so (searchNote)
+const SEARCH_TIME = 15000;
 
 // A break between two classes that is long enough for lunch while it is served
 function isLunchGap(gap) {
@@ -1403,13 +1492,13 @@ function readSettings() {
         maxCredits: parseInt(DOM.maxCredits.value),
         includeClosedSections: DOM.includeClosedSections.checked,
         allowPartialSchedules: !DOM.onlyFullSchedules.checked,
-        hideIdenticalTimes: DOM.hideIdenticalTimes.checked,
         strictInstructors: DOM.strictInstructors.checked && preferredInstructors.size > 0,
         selectedDays: getSelectedDays(),
         mandatory: new Set(mandatoryCourses),
         lunchMode: DOM.lunchMode.value,
         lunchMinutes: parseInt(DOM.lunchMinutes.value) || 30,
         splitLab: DOM.splitLab.checked,
+        splitCourses: new Set(splitCourses),
         busy: busyTimes.slice()
     };
 }
@@ -1441,21 +1530,31 @@ function unitsFor(courseCode, split) {
 
 // Everything about a week that ranking and display need, from lists of
 // [day, start, end]. Time at university on a day runs from the first class to
-// the last; a break is more than ten minutes between two classes.
-function measureClasses(groups, lunchMinutes) {
+// the last; a break is more than ten minutes between two classes (the ten
+// minutes between back-to-back periods are not a break anyone can use).
+//
+// `rankGapMinutes` is the break time ranking should hold against the week.
+// It equals `totalGapMinutes`, except that when the student asked for a lunch
+// break, the lunch part of one break a day is not counted: otherwise "fewest
+// breaks" would push down exactly the schedules that give the lunch the
+// student asked for. The display still shows the real break time.
+function measureClasses(groups, lunchMinutes, lunchWanted = false) {
     const days = [];
     for (const group of groups) {
         for (const c of group) (days[c[0]] || (days[c[0]] = [])).push(c);
     }
 
     const starts = [];
-    let daysUsed = 0, lunchDays = 0, ends = 0, startSum = 0, span = 0, gapTotal = 0, gapLongest = 0;
+    let daysUsed = 0, lunchDays = 0, ends = 0, startSum = 0, span = 0, gapTotal = 0, gapLongest = 0, excused = 0;
     for (const classes of days) {
         if (!classes) continue;
         daysUsed++;
         classes.sort((a, b) => a[1] - b[1]);
         const first = classes[0][1];
-        let free = LUNCH_FROM, lunch = 0, busyUntil = classes[0][2];
+        // `lunch` is the longest free stretch inside the restaurant hours,
+        // counting the time before the first class and after the last: a
+        // student who starts at 1 PM can eat before coming.
+        let free = LUNCH_FROM, lunch = 0, busyUntil = classes[0][2], lunchInBreak = 0;
         for (let i = 0; i < classes.length; i++) {
             const start = classes[i][1], end = classes[i][2];
             lunch = Math.max(lunch, Math.min(start, LUNCH_TO) - free);
@@ -1465,12 +1564,18 @@ function measureClasses(groups, lunchMinutes) {
                 if (gap > 10) {
                     gapTotal += gap;
                     gapLongest = Math.max(gapLongest, gap);
+                    const usable = Math.min(start, LUNCH_TO) - Math.max(busyUntil, LUNCH_FROM);
+                    if (usable >= lunchMinutes) lunchInBreak = Math.max(lunchInBreak, Math.min(gap, lunchMinutes));
                 }
                 busyUntil = Math.max(busyUntil, end);
             }
         }
         lunch = Math.max(lunch, LUNCH_TO - free);
         if (lunch >= lunchMinutes) lunchDays++;
+        // Only when lunch could not be had outside the classes does the break
+        // that holds it get excused.
+        const lunchOutside = Math.max(LUNCH_TO - Math.max(free, LUNCH_FROM), Math.min(first, LUNCH_TO) - LUNCH_FROM);
+        if (lunchWanted && lunchOutside < lunchMinutes) excused += lunchInBreak;
         starts.push(first);
         startSum += first;
         ends += busyUntil;
@@ -1485,17 +1590,26 @@ function measureClasses(groups, lunchMinutes) {
         avgEnd: daysUsed ? ends / daysUsed : 0,
         spanMinutes: span,
         totalGapMinutes: gapTotal,
+        rankGapMinutes: gapTotal - excused,
         longestGap: gapLongest
     };
 }
 
-function measureWeek(units, lunchMinutes) {
+function measureWeek(units, lunchMinutes, lunchWanted) {
     return measureClasses(units.map(unit => getUnitSessions(unit)
-        .map(x => [x.day, timeToMinutes(x.startTime), timeToMinutes(x.endTime)])), lunchMinutes);
+        .map(x => [x.day, timeToMinutes(x.startTime), timeToMinutes(x.endTime)])), lunchMinutes, lunchWanted);
 }
 
-// Searches every combination and leaves ranking to sortSchedules(). With
-// `probe` it only answers "is there at least one?", for explaining an empty run.
+// Searches every combination, ranks each one as it is found, and keeps the
+// best SEARCH_POOL (see RANKING for the order). With `probe` it only answers
+// "is there at least one?", for explaining an empty run.
+//
+// The search is a depth-first walk over the courses: for each one, try every
+// way of taking it that does not clash with what is chosen, then (if the course
+// is not required) try leaving it out. Two cuts keep it fast without ever
+// losing a schedule: a branch stops once the credits pass the maximum, and once
+// the courses still to come cannot bring it up to the minimum (`reachable`).
+// Required courses go first, so a clash among them ends a branch early.
 //
 // Everything that depends on one section or on a pair of sections is worked
 // out once before the search, so the search itself only adds numbers and
@@ -1503,7 +1617,7 @@ function measureWeek(units, lunchMinutes) {
 function generateAllSchedulesComprehensive(settings = readSettings(), probe = false) {
     const {
         minCredits, maxCredits, includeClosedSections, allowPartialSchedules,
-        hideIdenticalTimes, strictInstructors, selectedDays
+        strictInstructors, selectedDays
     } = settings;
 
     const report = message => {
@@ -1513,10 +1627,13 @@ function generateAllSchedulesComprehensive(settings = readSettings(), probe = fa
     if (!probe) {
         lastGenerationIssue = '';
         lastSearchCutShort = false;
+        lastFoundCount = 0;
+        lastPoolComplete = true;
     }
 
     const courseOptions = Array.from(selectedCourses).map(courseCode => {
-        let units = unitsFor(courseCode, settings.splitLab);
+        const split = settings.splitLab && !!settings.splitCourses && settings.splitCourses.has(courseCode);
+        let units = unitsFor(courseCode, split);
         const first = units[0] && (units[0].theoretical || units[0].practical);
 
         const seen = new Set();
@@ -1588,7 +1705,6 @@ function generateAllSchedulesComprehensive(settings = readSettings(), probe = fa
     const scorePart = units.map(unit => calculateScheduleScore([unit], 0) - 100);
     const closedPart = units.map(unit => [unit.theoretical, unit.practical].filter(x => x && !isSectionAvailable(x)).length);
     const preferredPart = units.map(unit => (unitHasPreferredInstructor(unit) ? 1 : 0));
-    const look = hideIdenticalTimes ? units.map(unit => scheduleTimeSignature([unit])) : null;
 
     // Most credits the courses from position i onwards could still add
     const reachable = new Array(ordered.length + 1).fill(0);
@@ -1598,48 +1714,65 @@ function generateAllSchedulesComprehensive(settings = readSettings(), probe = fa
         reachable[i] = reachable[i + 1] + best;
     }
 
-    const limit = probe ? 1 : SEARCH_CAP;
-    const deadline = performance.now() + (probe ? 700 : 10000);
+    const unitCostPart = units.map(unitCost);
+    const values = probe ? null : rankValues();
+
+    const deadline = performance.now() + (probe ? 700 : SEARCH_TIME);
     let steps = 0;
     let stopped = false;
+    let found = 0;
 
-    const allSchedules = [];
-    const byTimes = new Map();
+    // The kept schedules. It is allowed to grow to twice the pool size, then
+    // sorted and cut back, so sorting happens rarely; `worst` is the last kept
+    // one after a cut, and anything ranked below it is not even stored.
+    let pool = [];
+    let worst = null;
+    const prune = () => {
+        pool.sort(compareRank);
+        if (pool.length > SEARCH_POOL) pool.length = SEARCH_POOL;
+        worst = pool.length === SEARCH_POOL ? pool[SEARCH_POOL - 1] : null;
+    };
     const chosen = [];
 
     function record(totalCredits) {
         if (chosen.length === 0) return;
         if (totalCredits < minCredits || totalCredits > maxCredits) return;
 
-        const week = measureClasses(chosen.map(u => classes[u]), settings.lunchMinutes);
+        const week = measureClasses(chosen.map(u => classes[u]), settings.lunchMinutes, settings.lunchMode !== 'off');
         if (settings.lunchMode === 'all' && week.lunchDays < week.daysUsed) return;
 
-        let score = 100 - Math.floor(week.totalGapMinutes / 10), closed = 0, preferred = 0;
+        found++;
+        if (probe) {
+            stopped = true;
+            pool.push(null);
+            return;
+        }
+
+        let score = 100 - Math.floor(week.totalGapMinutes / 10), closed = 0, preferred = 0, cost = 0;
         for (const u of chosen) {
             score += scorePart[u];
             closed += closedPart[u];
             preferred += preferredPart[u];
+            cost += unitCostPart[u];
         }
 
-        // Of the schedules that look identical, keep the best one
-        if (hideIdenticalTimes) {
-            const key = chosen.map(u => look[u]).sort().join('||');
-            const at = byTimes.get(key);
-            if (at !== undefined) {
-                if (score > allSchedules[at].score) {
-                    allSchedules[at] = { units: chosen.map(u => units[u]), totalCredits, score, closed, preferred, ...week };
-                }
-                return;
-            }
-            byTimes.set(key, allSchedules.length);
-        }
-
-        allSchedules.push({ units: chosen.map(u => units[u]), totalCredits, score, closed, preferred, ...week });
+        // There used to be a "hide duplicate schedules" option here, merging two
+        // sections of one course with the same times and the same instructor.
+        // An instructor cannot teach two sections at once, and in 27 real
+        // course files it only ever matched sections whose instructor was not
+        // assigned yet ("لم يحدد من الكلية"), which are really different
+        // sections. So every schedule is kept; scheduleSignature() already
+        // stops the same set of sections from showing twice.
+        const s = { picked: chosen.slice(), totalCredits, score, closed, preferred, unitCost: cost, seq: found, ...week };
+        s.key = rankKey(s, values);
+        if (worst && compareRank(s, worst) >= 0) return;
+        pool.push(s);
+        if (pool.length >= SEARCH_POOL * 2) prune();
     }
 
     function search(course, totalCredits) {
         if (stopped) return;
-        if (allSchedules.length >= limit || ((++steps & 1023) === 0 && performance.now() > deadline)) {
+        if ((++steps & 1023) === 0 && performance.now() > deadline) {
             stopped = true;
             if (!probe) lastSearchCutShort = true;
             return;
@@ -1667,6 +1800,17 @@ function generateAllSchedulesComprehensive(settings = readSettings(), probe = fa
     }
 
     search(0, 0);
+
+    if (!probe) {
+        prune();
+        pool.forEach(s => {
+            s.units = s.picked.map(u => units[u]);
+            delete s.picked;
+        });
+        lastFoundCount = found;
+        lastPoolComplete = !lastSearchCutShort && found <= SEARCH_POOL;
+    }
+    const allSchedules = pool;
 
     if (allSchedules.length === 0 && mandatoryOptions.length > 1 &&
         generateMandatoryCombinations(mandatoryOptions, Infinity).length === 0) {
@@ -1717,87 +1861,166 @@ function generateMandatoryCombinations(mandatoryOptions, maxCredits) {
 // Functions for rendering generated schedules
 // ===============================================
 
-// Ranking.
+// ===============================================
+// RANKING
 //
-// By default a schedule is judged by its total cost, in minutes of the
-// student's week: every drawback adds to it and every advantage takes off. This
-// is the weighted soft-constraint model used in university timetabling. Judging
-// by one criterion after another does not work here: "fewest days first" would
-// prefer 3 days with 15 hours of breaks over 4 days with half an hour.
+// Generation finds every valid schedule; this decides the order the student
+// sees them in. It is the part students judge the tool by, so every rule is
+// written down with its reason. Before changing it, run the cases in
+// `Project Knowledge/ranking-cases-test.js`.
+//
+// The order is lexicographic: schedules are compared on the first key, and only
+// a tie moves on to the next one. The keys, in order:
+//
+//   1. Lunch, only when the student chose "I'd like a lunch break": the fewest
+//      days without one. The lunch card promises exactly this ("schedules with
+//      lunch on more days come first"), so it sits above everything.
+//   2. The student's "sort by" chips, in the order they numbered them.
+//   3. "Most hours", if it is not one of the chips (see below).
+//   4. The total cost (scheduleCost): a balance of everything, so ties left by
+//      the student's own keys still come out in a sensible order.
+//   5. The legacy score, then the order the search found them in, so the
+//      result never depends on how the browser's sort breaks ties.
+//
+// Why "most hours" is a chip that starts as number 1, and still ranks third
+// when removed: a schedule that drops a course always has fewer days and
+// fewer breaks. If days or breaks came before hours with no hours key at all,
+// a one-course schedule would win, which no student wants. So hours is always
+// part of the order. Students care first about getting the hours they need,
+// so by default it leads; a student who would rather drop a course to stay
+// home a day moves it down or removes it, and the credit range they typed
+// (the minimum hours) stops that from going too far. Hours are counted as
+// credit hours, not courses: a 3-hour course matters more than a 1-hour one.
+//
+// Why lexicographic and not one weighted score for the chips: the student
+// numbered them to say "this matters more than that". A weighted score would
+// let a big enough win on number 2 beat a loss on number 1, which reads as
+// the tool ignoring their choice. The weighted model is kept for the tie
+// breaker (4), where the student has said nothing.
+//
+// Why times are compared in half hours (`half`): a schedule that ends 5
+// minutes earlier is not "finishing earlier" to anyone. Rounding lets near
+// equal schedules tie, so the student's next key gets to decide instead.
+// ===============================================
+
+// Total cost, in minutes of the student's week, for the tie breaker. Every
+// drawback adds to it and every advantage takes off: the weighted
+// soft-constraint model used in university timetabling. The weights:
 const COST = {
     day: 240,               // coming to university one more day is as bad as 4 hours of breaks
-    longBreakFrom: 120,     // a break longer than 2 hours...
+    longBreakFrom: 120,     // a break longer than 2 hours (nothing to do but wait)...
     longBreak: 0.5,         // ...costs half as much again for every minute past that
     closedCourse: 180,      // a course that needs a closed section may not be registrable
     registeredCourse: -120, // a course that keeps the section the student already holds
     preferredCourse: -90    // a course with one of the student's preferred instructors
 };
 
-function scheduleCost(s) {
-    let cost = s.daysUsed * COST.day
-        + s.totalGapMinutes
-        + Math.max(0, s.longestGap - COST.longBreakFrom) * COST.longBreak;
-    for (const unit of s.units) {
-        let closed = false, registered = false;
-        for (const section of [unit.theoretical, unit.practical]) {
-            if (!section) continue;
-            if (isRegistered(section)) registered = true;
-            else if (section.status !== 'مفتوحة') closed = true;
-        }
-        if (closed) cost += COST.closedCourse;
-        if (registered) cost += COST.registeredCourse;
-        if (preferredInstructors.size && unitHasPreferredInstructor(unit)) cost += COST.preferredCourse;
+// The part of the cost that belongs to one course. Worked out once per way of
+// taking a course during the search, and summed into `s.unitCost`.
+function unitCost(unit) {
+    let closed = false, registered = false;
+    for (const section of [unit.theoretical, unit.practical]) {
+        if (!section) continue;
+        if (isRegistered(section)) registered = true;
+        else if (section.status !== 'مفتوحة') closed = true;
     }
+    let cost = 0;
+    if (closed) cost += COST.closedCourse;
+    if (registered) cost += COST.registeredCourse;
+    if (preferredInstructors.size && unitHasPreferredInstructor(unit)) cost += COST.preferredCourse;
     return cost;
 }
 
-// What the student can put first with "sort by". Smaller is better.
+function scheduleCost(s) {
+    return s.daysUsed * COST.day
+        + s.rankGapMinutes
+        + Math.max(0, s.longestGap - COST.longBreakFrom) * COST.longBreak
+        + s.unitCost;
+}
+
 const half = minutes => Math.round(minutes / 30);
 
+// One value per "sort by" chip. Smaller is better.
 const SORT_VALUES = {
+    // Days on campus: the thing students trade most for.
     days: s => s.daysUsed,
-    gaps: s => half(s.totalGapMinutes + s.longestGap),
+    // Breaks: the total, plus the longest once more, so one 4-hour hole counts
+    // as worse than two 2-hour ones (a long wait wastes the day; short ones can
+    // be used for a coffee or a prayer). The lunch break the student asked for
+    // is not counted (see measureClasses).
+    gaps: s => half(s.rankGapMinutes + s.longestGap),
+    // Finish early: the average time the last class ends, over the days on
+    // campus. The average, not the latest day, so one late day does not sink
+    // a week that is otherwise over by noon.
     early: s => half(s.avgEnd),
+    // Start late: first the number of days that start before the hour the
+    // student picked (each one is a broken promise), then the average start.
     late: (s, from) => {
         let early = 0;
         for (const start of s.starts) if (start < from) early++;
         return early * 1000 - half(s.avgStart);
     },
+    // Open sections: the number of closed sections the schedule needs.
+    // Registered sections never count as closed (see isSectionAvailable).
     open: s => s.closed,
+    // Preferred instructors: the number of courses taught by one of them. A
+    // doctor teaching two of the student's courses counts in both, since the
+    // student prefers that doctor in each.
     doctors: s => -s.preferred,
+    // Most hours: total credit hours.
     hours: s => -s.totalCredits
 };
 
-function sortSchedules(schedules) {
-    // The preferred instructors can change after the schedules were generated
-    for (const s of schedules) {
-        s.preferred = preferredInstructors.size ? s.units.filter(unitHasPreferredInstructor).length : 0;
-    }
-
+// The keys of the order described at the top of this section, for the
+// student's current choices. The search and sortSchedules() both use this, so
+// the schedules kept during the search are exactly the ones a sort would put
+// first.
+function rankValues() {
     const from = parseInt(DOM.lateHour.value) || 600;
-    // In order: more of the student's courses, lunch if they asked for it, their
-    // own "sort by" choices as numbered, and the total cost for everything else.
-    const values = [s => -s.units.length];
+    const values = [];
     if (DOM.lunchMode.value === 'some') values.push(s => s.daysUsed - s.lunchDays);
     for (const key of sortPriority) values.push(s => SORT_VALUES[key](s, from));
+    if (!sortPriority.includes('hours')) values.push(SORT_VALUES.hours);
     values.push(scheduleCost, s => -s.score);
+    return values;
+}
 
-    // Each value is computed once per schedule, then compared in order
-    const width = values.length;
-    const keys = new Float64Array(schedules.length * width);
-    schedules.forEach((s, i) => {
-        for (let k = 0; k < width; k++) keys[i * width + k] = values[k](s);
-    });
+// Each value is computed once per schedule and kept, then compared in order
+function rankKey(s, values) {
+    const key = new Float64Array(values.length);
+    for (let i = 0; i < values.length; i++) key[i] = values[i](s);
+    return key;
+}
 
-    const order = schedules.map((_, i) => i);
-    order.sort((a, b) => {
-        for (let k = 0; k < width; k++) {
-            const d = keys[a * width + k] - keys[b * width + k];
-            if (d) return d;
-        }
-        return a - b;
-    });
-    return order.map(i => schedules[i]);
+// The last tie breaker is the order the search found them in (`seq`), so the
+// result never depends on how the browser's sort handles equal keys.
+function compareRank(a, b) {
+    for (let i = 0; i < a.key.length; i++) {
+        const d = a.key[i] - b.key[i];
+        if (d) return d;
+    }
+    return (a.seq || 0) - (b.seq || 0);
+}
+
+function sortSchedules(schedules) {
+    // Registered sections, preferred instructors and open/closed can change
+    // after the schedules were generated, so the per-course parts are redone.
+    const values = rankValues();
+    for (const s of schedules) {
+        s.preferred = preferredInstructors.size ? s.units.filter(unitHasPreferredInstructor).length : 0;
+        s.unitCost = s.units.reduce((sum, unit) => sum + unitCost(unit), 0);
+        s.key = rankKey(s, values);
+    }
+    return schedules.slice().sort(compareRank);
+}
+
+// After the sort changes. When the search kept every schedule, sorting them
+// again is enough. When it kept only the best for the old sort, the best for
+// the new sort may not be among them, so it searches again.
+function rerank() {
+    if (lastSchedules.length === 0) return;
+    if (lastPoolComplete) renderSchedules();
+    else generateSchedules(true);
 }
 
 // How many of the sorted schedules the student asked to see
@@ -1821,10 +2044,10 @@ function findWaysOut() {
             () => { DOM.lunchMode.value = 'some'; renderLunch(); });
     }
     if (!base.includeClosedSections) {
-        tryIt(t('إظهار الشعب المقفلة'), { includeClosedSections: true }, check(DOM.includeClosedSections));
+        tryIt(t('إظهار الشعب المغلقة'), { includeClosedSections: true }, check(DOM.includeClosedSections));
     }
     if (!base.allowPartialSchedules) {
-        tryIt(t('طفي «جداول فيها كل المواد المحددة فقط»'), { allowPartialSchedules: true },
+        tryIt(t('طفي «لا تطلع لي جداول ناقصة مادة»'), { allowPartialSchedules: true },
             () => { DOM.onlyFullSchedules.checked = false; });
     }
     if (base.busy.length > 0) {
@@ -1864,7 +2087,7 @@ function findWaysOut() {
     return ways;
 }
 
-function displayResults(schedules) {
+function displayResults(schedules, quiet = false) {
     DOM.loadingState.style.display = 'none';
     lastSchedules = schedules;
 
@@ -1910,6 +2133,7 @@ function displayResults(schedules) {
     }
 
     renderSchedules();
+    if (quiet) return;
 
     // Scroll to results
     DOM.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1925,8 +2149,9 @@ function renderSchedules() {
     DOM.resultsSection.style.display = 'block';
     document.getElementById('searchNote').hidden = !lastSearchCutShort;
     const shown = shownCount();
-    DOM.resultsCount.textContent = shown < lastSchedules.length
-        ? t('أفضل {a} من {b} جدول', {a: shown, b: lastSchedules.length})
+    const all = Math.max(lastFoundCount, lastSchedules.length);
+    DOM.resultsCount.textContent = shown < all
+        ? t('أفضل {a} من {b} جدول', {a: shown.toLocaleString('en'), b: all.toLocaleString('en')})
         : t('{n} جدول', {n: shown});
     DOM.schedulesGrid.innerHTML = '';
     renderedCount = 0;
@@ -1980,7 +2205,7 @@ function createScheduleCard(schedule, index) {
         .filter(section => section && section.status !== 'مفتوحة' && !isRegistered(section));
     const closedNote = closed.length === 0 || isSharedView() ? '' : `
         <div class="closed-note">
-            <b>${t(closed.length === 1 ? 'هذي الشعبة مقفلة:' : 'هذي الشعب مقفلة:')}</b>
+            <b>${t(closed.length === 1 ? 'هذي الشعبة مغلقة:' : 'هذي الشعب مغلقة:')}</b>
             ${closed.map(section => `<span>${section.name} · ${t(section.type)} · ${section.sectionId}</span>`).join('')}
         </div>`;
 

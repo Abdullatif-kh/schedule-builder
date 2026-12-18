@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#0a0a11">
     <title>منظم الجدول</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='23' fill='%23111'/%3E%3Cpath d='M28 30v40M45 30v26a14 14 0 0 0 28 0V30' fill='none' stroke='%23fff' stroke-width='10'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261218i">
-    <script src="assets/js/i18n.js?v=20261218i"></script>
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261218j">
+    <script src="assets/js/i18n.js?v=20261218j"></script>
 </head>
 <body>
     <!-- Main Container -->
@@ -44,10 +44,7 @@
                 <h3 class="control-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                     المواد اللي تبي تنزلها
                 </h3>
-                <div class="course-key">
-                    <span><i class="key-switch"></i>تدخل في احتمالات الجدول</span>
-                    <span><i class="key-check"></i>مادة صفرية: لازم تكون في كل جدول</span>
-                </div>
+                <p class="course-hint">شغّل المفتاح اللي جنب المادة عشان تدخل في احتمالات الجدول، وعلّم «مادة صفرية» إذا لازم تكون في كل جدول.</p>
                 <div class="button-row">
                     <button type="button" class="btn btn-secondary" id="selectAllBtn">تحديد الكل</button>
                     <button type="button" class="btn btn-secondary" id="deselectAllBtn">إلغاء التحديد</button>
@@ -57,7 +54,7 @@
 
             <div class="control-card glass-card size-l">
                 <h3 class="control-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    الدكاترة المفضلين (يزيدون نقاط تقييم الجدول)
+                    الدكاترة المفضلين<span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">الجداول اللي فيها دكاترة مفضلين تاخذ تقييم أعلى وتطلع قبل غيرها.</span></span>
                 </h3>
                 <div class="form-group">
                     <input type="text" id="instructorSearch" class="form-input" placeholder="ابحث عن اسم الدكتور...">
@@ -99,11 +96,9 @@
                 <div class="form-group">
                     <label class="form-label">عدد الجداول المعروضة</label>
                     <select id="maxResults" class="form-select">
-                        <option value="100">100 جدول (سريع)</option>
-                        <option value="500">500 جدول (متوسط)</option>
-                        <option value="1000" selected>1000 جدول (شامل)</option>
-                        <option value="2000">2000 جدول (شامل جداً)</option>
-                        <option value="0">بلا حدود (بطيء)</option>
+                        <option value="100">100 جدول</option>
+                        <option value="500" selected>500 جدول</option>
+                        <option value="0">بلا حدود</option>
                     </select>
                 </div>
             </div>
@@ -114,23 +109,27 @@
                 </h3>
                 <div class="switch-list">
                 <div class="checkbox-container">
-                    <label class="checkbox-label" for="includeClosedSections">إظهار الشعب المقفلة</label><span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">تطلع لك الجداول حتى لو فيها شعب مقفلة.</span></span>
+                    <label class="checkbox-label" for="includeClosedSections">إظهار الشعب المغلقة</label><span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">تطلع لك الجداول حتى لو فيها شعب مغلقة.</span></span>
                     <input type="checkbox" id="includeClosedSections" checked>
                 </div>
                 <div class="checkbox-container">
-                    <label class="checkbox-label" for="hideIdenticalTimes">إخفاء الجداول المكررة</label><span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">إذا فيه شعبتين لنفس المادة، بنفس الوقت ونفس الدكتور وثنتينهم مفتوحة، يطلع لك جدول واحد بدل جدولين. إذا اختلف الدكتور أو كانت وحدة مقفلة، يطلع لك الجدولين.</span></span>
-                    <input type="checkbox" id="hideIdenticalTimes" checked>
-                </div>
-                <div class="checkbox-container">
-                    <label class="checkbox-label" for="onlyFullSchedules">جداول فيها كل المواد المحددة فقط</label><span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">إذا شغلته، ما يطلع لك إلا الجداول اللي فيها كل المواد اللي حددتها. وإذا طفيته، تطلع لك بعد جداول ناقصة مادة أو أكثر.</span></span>
+                    <label class="checkbox-label" for="onlyFullSchedules">لا تطلع لي جداول ناقصة مادة</label><span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">إذا شغلته، كل جدول يطلع لك يكون فيه كل المواد اللي اخترتها. وإذا طفيته، يطلع لك بعد جداول ناقصة مادة أو أكثر، وتفيدك إذا موادك ما تجي كلها في جدول واحد.</span></span>
                     <input type="checkbox" id="onlyFullSchedules">
                 </div>
                 <div class="checkbox-container">
                     <label class="checkbox-label" for="splitLab">فصل شعبة النظري عن شعبة العملي</label><span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip"><b>حالة خاصة.</b> عادةً العملي مربوط بشعبة النظري. في بعض الكليات والتخصصات تقدر تسجل النظري من شعبة والعملي من شعبة ثانية، وممكن تحتاج صلاحية خاصة. لا تفعل هذا الخيار إلا إذا كنت تقدر تغير شعبة العملي.</span></span>
                     <input type="checkbox" id="splitLab">
                 </div>
+                <div class="split-row" id="splitRow" hidden>
+                    <p class="form-hint" id="splitEmpty">اختر المواد اللي تقدر تسجل نظريها من شعبة وعمليها من شعبة ثانية.</p>
+                    <ul class="tag-list" id="splitList"></ul>
+                    <div class="split-add">
+                        <select id="splitCourse" class="form-select" aria-label="المادة"></select>
+                        <button type="button" class="btn btn-secondary split-plus" id="splitAdd" aria-label="إضافة المادة" title="إضافة المادة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                    </div>
+                </div>
                 <div class="checkbox-container">
-                    <label class="checkbox-label" for="autoRefresh">تحديث المواد تلقائياً</label><span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">كل فترة تختارها، الإضافة تسحب المواد من موقع الجامعة وتحدث لك المفتوح والمقفل. موادك وخياراتك ما تتغير. يشتغل وهذي الصفحة قدامك، وأنت مسجل دخولك في موقع الجامعة.</span></span>
+                    <label class="checkbox-label" for="autoRefresh">تحديث المواد تلقائياً</label><span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">كل فترة تختارها، الإضافة تسحب المواد من موقع الجامعة وتحدث لك المفتوح والمغلق. موادك وخياراتك ما تتغير. يشتغل وهذي الصفحة قدامك، وأنت مسجل دخولك في موقع الجامعة.</span></span>
                     <input type="checkbox" id="autoRefresh">
                 </div>
                 <div class="auto-row" id="autoRow" hidden>
@@ -152,7 +151,7 @@
                 </h3>
                 <input type="hidden" id="lunchMode" value="off">
                 <div class="choice-list" id="lunchChoices">
-                    <button type="button" data-value="off"><b>بدون شرط</b></button>
+                    <button type="button" data-value="off"><b>غير مهم</b></button>
                     <button type="button" data-value="some"><b>أفضل يكون عندي بريك غداء</b><span>تطلع لك أول الجداول اللي فيها بريك غداء بأيام أكثر</span></button>
                     <button type="button" data-value="all"><b>إلزامي</b><span>ما تطلع لك إلا الجداول اللي فيها بريك غداء كل يوم</span></button>
                 </div>
@@ -169,17 +168,17 @@
             <!-- small -->
             <div class="control-card glass-card size-l">
                 <h3 class="control-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10M11 12h7M11 19h4M3 8l3-3 3 3M6 5v14"></path></svg>
-                    ترتيب حسب<span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">إذا ما اخترت شيء، نختار لك أفضل توازن بين أيام الدوام، والبريكات، وشعبك المسجلة، والشعب المفتوحة، والدكاترة المفضلين.</span></span>
+                    ترتيب حسب<span class="tip" tabindex="0"><i aria-hidden="true">!</i><span class="tip-box" role="tooltip">الجداول تترتب حسب اللي تختاره هنا وبنفس ترتيبه. «أكثر ساعات» مختار من البداية، وإذا شلته يمشي ترتيبك قبل عدد الساعات. وإذا تساوى جدولين، يطلع أول اللي فيه توازن أفضل بين أيام الدوام والبريكات والشعب المفتوحة وشعبك المسجلة.</span></span>
                 </h3>
-                <p class="sort-hint">تقدر تختار أكثر من خيار. رقم 1 له الأفضلية الأعلى، وكل ما كبر الرقم قلت الأفضلية. اضغط الخيار مرة ثانية عشان تلغيه.</p>
+                <p class="sort-hint">تقدر تختار أكثر من خيار. رقم 1 له الأفضلية الأعلى، وكل ما كبر الرقم قلت الأفضلية.</p>
                 <div class="sort-chips" id="sortChips">
+                    <button type="button" data-sort="hours"><i></i><span>أكثر ساعات</span></button>
                     <button type="button" data-sort="days"><i></i><span>أقل أيام دوام</span></button>
                     <button type="button" data-sort="gaps"><i></i><span>أقل بريكات</span></button>
                     <button type="button" data-sort="early"><i></i><span>أخلص بدري</span></button>
                     <button type="button" data-sort="late"><i></i><span>أبدأ متأخر</span></button>
                     <button type="button" data-sort="open"><i></i><span>الشعب المفتوحة أول</span></button>
                     <button type="button" data-sort="doctors"><i></i><span>الدكاترة المفضلين</span></button>
-                    <button type="button" data-sort="hours"><i></i><span>أكثر ساعات</span></button>
                 </div>
                 <div class="late-row" id="lateRow" hidden>
                     <label for="lateHour">أفضل إن أول محاضرة تكون من الساعة</label>
@@ -240,7 +239,8 @@
                 <span>تحديث المواد من موقع الجامعة</span>
             </button>
             <button type="button" class="btn btn-secondary has-tip" id="pinBtn" aria-pressed="false" aria-describedby="pinTip">
-                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                <svg class="btn-icon lock-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"></rect><path d="M8 11V7a4 4 0 0 1 7.8-1.2"></path></svg>
+                <svg class="btn-icon lock-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
                 <span id="pinLabel"></span>
                 <span class="tip-box" role="tooltip" id="pinTip">موادك وخياراتك تبقى مثل ما هي، حتى لو سحبت المواد من الإضافة مرة ثانية.</span>
             </button>
@@ -248,9 +248,9 @@
 
         <!-- Generate Button -->
         <button class="btn btn-primary btn-large btn-generate" id="generateBtn">
-            <svg class="btn-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="23 4 23 10 17 10"></polyline>
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            <svg class="btn-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 3.5 11.8 8.2 16.5 10 11.8 11.8 10 16.5 8.2 11.8 3.5 10 8.2 8.2z"></path>
+                <path d="M18 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"></path>
             </svg>
             <span>توليد الجداول</span>
         </button>
@@ -308,8 +308,8 @@
         <span class="toast-message" id="toastMessage"></span>
     </div>
 
-    <script src="assets/js/import.js?v=20261218i"></script>
-    <script src="assets/js/builder.js?v=20261218i"></script>
-    <script src="assets/js/export.js?v=20261218i"></script>
+    <script src="assets/js/import.js?v=20261218j"></script>
+    <script src="assets/js/builder.js?v=20261218j"></script>
+    <script src="assets/js/export.js?v=20261218j"></script>
 </body>
 </html>
