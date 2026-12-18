@@ -4860,9 +4860,24 @@ html[data-device]:not([data-iu-extension]) .lp-alt {
 
 }
 
-/* نقاط المعرض: الغير مختارة أوضح شوي في الفاتح */
+/* الفاتح: النقاط الغير مختارة (شرح التثبيت ومعرض الجوال) كانت تختفي في
+   الخلفية. الحين رمادي واضح، تباينه مع الخلفية قريب من 3:1، والمختارة زرقاء وأعرض */
+:root[data-theme="light"] .gd-dot,
 :root[data-theme="light"] .lg-dot::before {
-    background: #c9ccd6;
+    background: #8e93a0;
+}
+
+:root[data-theme="light"] .gd-dot:hover {
+    background: #6b7080;
+}
+
+:root[data-theme="light"] .lp-guide[data-beat="1"] .gd-dot:nth-child(1),
+:root[data-theme="light"] .lp-guide[data-beat="2"] .gd-dot:nth-child(2),
+:root[data-theme="light"] .lp-guide[data-beat="3"] .gd-dot:nth-child(3),
+:root[data-theme="light"] .lp-guide[data-beat="4"] .gd-dot:nth-child(4),
+:root[data-theme="light"] .lp-guide[data-beat="5"] .gd-dot:nth-child(5),
+:root[data-theme="light"] .lg-dot.on::before {
+    background: var(--primary);
 }
 
 
