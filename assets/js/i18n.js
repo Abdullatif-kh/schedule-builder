@@ -195,7 +195,7 @@ const EN = {
     'لا تطلع لي جداول ناقصة مادة': 'No schedules missing a course',
     'إذا شغلته، كل جدول يطلع لك يكون فيه كل المواد اللي اخترتها. وإذا طفيته، يطلع لك بعد جداول ناقصة مادة أو أكثر، وتفيدك إذا موادك ما تجي كلها في جدول واحد.': 'When on, every schedule has all the courses you picked. When off, you also get schedules missing one or more, which helps when your courses don’t all fit in one schedule.',
     'طفي «لا تطلع لي جداول ناقصة مادة»': 'Turn off “No schedules missing a course”',
-    'اختر المواد اللي تقدر تسجل نظريها من شعبة وعمليها من شعبة ثانية.': 'Pick the courses where you can take the theory from one section and the lab from another.',
+    'اختر المواد اللي تقبل فصل النظري عن العملي فقط.': 'Pick only the courses that allow theory and lab from different sections.',
     'المادة': 'Course',
     'إضافة المادة': 'Add course',
     'اختر المادة أول': 'Choose a course first',
@@ -258,7 +258,6 @@ const EN = {
     'ما قدرنا ننسخ الجدول': 'Could not copy the schedule',
     'موادك': 'Your courses',
     'عدد الساعات اللي تبي تسجلها': 'How many credit hours?',
-    'عدد الجداول المعروضة': 'How many schedules to show?',
     'أيام الدوام': 'Days you can attend',
     'إظهار شعب الدكاترة المفضلين فقط': 'Only my instructors’ sections',
     'إظهار الشعب المغلقة': 'Show closed sections',
@@ -356,9 +355,6 @@ const EN = {
     'من': 'From',
     'إلى': 'To',
     'الحد الأقصى للنتائج': 'Maximum results',
-    '100 جدول': '100 schedules',
-    '500 جدول': '500 schedules',
-    'بلا حدود': 'No limit',
     'تضمين الشعب المغلقة': 'Include closed sections',
     'السماح بالجداول الجزئية': 'Allow partial schedules',
     'إخفاء الجداول المتطابقة في الأوقات': 'Hide schedules with identical times',
@@ -444,7 +440,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261218j';
+const BUILD = '20261218k';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 

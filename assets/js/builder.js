@@ -26,7 +26,10 @@ let instructorIndex = new Map();          // Normalized instructor name -> { dis
 // Results state (kept so sorting does not require regenerating)
 let lastSchedules = [];
 let renderedCount = 0;
-const RENDER_BATCH_SIZE = 10;
+// Cards are drawn 20 at a time, and "show more" adds the next 20. Each card is
+// a full weekly grid, so drawing hundreds at once froze slow phones; the
+// search itself does not depend on this (it always checks everything).
+const RENDER_BATCH_SIZE = 20;
 
 // ===============================================
 // DOM ELEMENTS CACHE
@@ -40,7 +43,6 @@ const DOM = {
     // Settings
     minCredits: document.getElementById('minCredits'),
     maxCredits: document.getElementById('maxCredits'),
-    maxResults: document.getElementById('maxResults'),
     includeClosedSections: document.getElementById('includeClosedSections'),
     onlyFullSchedules: document.getElementById('onlyFullSchedules'),
 
@@ -206,7 +208,7 @@ function loadCourseData(storedData) {
 // Everything the student picked survives a reload or a closed tab.
 // ===============================================
 const CHOICES_KEY = 'sb_choices';
-const SAVED_FIELDS = ['minCredits', 'maxCredits', 'maxResults', 'lunchMode', 'lunchMinutes', 'lateHour'];
+const SAVED_FIELDS = ['minCredits', 'maxCredits', 'lunchMode', 'lunchMinutes', 'lateHour'];
 
 // What the student sorts by, most important first.
 // "hours" starts chosen as number 1: before this was a chip, more courses were
@@ -284,9 +286,6 @@ function restoreChoices() {
     // ranked first without choosing it, so it is put in front to keep their
     // results the same, now where they can see it and remove it.
     if (choices.sortVersion !== SORT_VERSION && !sortPriority.includes('hours')) sortPriority.unshift('hours');
-    // 1000 and 2000 are no longer offered: nobody reads that far, and "no
-    // limit" costs nothing because the cards are drawn ten at a time.
-    if (!['100', '500', '0'].includes(DOM.maxResults.value)) DOM.maxResults.value = '500';
     // Splitting used to apply to every course at once; keep that choice by
     // starting from every course it could apply to.
     splitCourses = Array.isArray(choices.split)
@@ -2023,10 +2022,16 @@ function rerank() {
     else generateSchedules(true);
 }
 
-// How many of the sorted schedules the student asked to see
+// How many schedules can be shown: all the kept ones. There used to be a
+// "how many schedules to show" option; it only cut the sorted list and never
+// made the search faster, and "show more" already keeps the page light.
 function shownCount() {
-    const max = parseInt(DOM.maxResults.value);
-    return max > 0 ? Math.min(max, lastSchedules.length) : lastSchedules.length;
+    return lastSchedules.length;
+}
+
+// How many valid schedules exist, including any beyond the kept ones
+function foundCount() {
+    return Math.max(lastFoundCount, lastSchedules.length);
 }
 
 // When nothing came out: loosen one condition at a time and offer the ones
@@ -2138,7 +2143,7 @@ function displayResults(schedules, quiet = false) {
     // Scroll to results
     DOM.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-    showToast(t('تم توليد {n} جدول بنجاح', {n: shownCount()}), 'success');
+    showToast(t('تم توليد {n} جدول بنجاح', {n: foundCount().toLocaleString('en')}), 'success');
 }
 
 // Sort and render from scratch. Called on generation and whenever the sort
@@ -2148,11 +2153,7 @@ function renderSchedules() {
 
     DOM.resultsSection.style.display = 'block';
     document.getElementById('searchNote').hidden = !lastSearchCutShort;
-    const shown = shownCount();
-    const all = Math.max(lastFoundCount, lastSchedules.length);
-    DOM.resultsCount.textContent = shown < all
-        ? t('أفضل {a} من {b} جدول', {a: shown.toLocaleString('en'), b: all.toLocaleString('en')})
-        : t('{n} جدول', {n: shown});
+    DOM.resultsCount.textContent = t('{n} جدول', {n: foundCount().toLocaleString('en')});
     DOM.schedulesGrid.innerHTML = '';
     renderedCount = 0;
 
@@ -2176,7 +2177,7 @@ function renderNextBatch() {
     const remaining = total - renderedCount;
     DOM.loadMoreContainer.style.display = remaining > 0 ? 'block' : 'none';
     DOM.loadMoreHint.textContent = remaining > 0
-        ? t('معروض {a} من {b} جدول', {a: renderedCount, b: total})
+        ? t('معروض {a} من {b} جدول', {a: renderedCount, b: foundCount().toLocaleString('en')})
         : '';
 }
 
