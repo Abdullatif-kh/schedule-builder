@@ -5,6 +5,7 @@
 
 const EN = {
     // shared
+    'إضافة للمتصفح تخدمك في موقع الجامعة من الدخول لين الجدول، وتسحب موادك بضغطة زر.': 'A browser extension that helps you on the university site from sign-in to your schedule, and pulls your courses with one click.',
     'سحب المواد بضغطة زر، وأزرار سريعة، وتسجيل دخول سريع': 'Pull courses with one click, quick buttons, and quick sign-in',
     'نظّم جدولك': 'Organize your schedule',
     'الأداة تشتغل على متصفحات الكمبيوتر': 'The tool works in desktop browsers',
@@ -433,7 +434,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261218f';
+const BUILD = '20261218g';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
