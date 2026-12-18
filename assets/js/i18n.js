@@ -255,6 +255,13 @@ const EN = {
     'أفضل {a} من {b} جدول': 'Best {a} of {b} schedules',
     'نسخ كـ JSON': 'Copy as JSON',
     'تم نسخ الجدول': 'Schedule copied',
+    'إضافة للجداول المفضلة': 'Add to favourites',
+    'حذف من الجداول المفضلة': 'Remove from favourites',
+    'تم حفظ الجدول في الجداول المفضلة': 'Saved to your favourite schedules',
+    'تم حذف الجدول من الجداول المفضلة': 'Removed from your favourite schedules',
+    'الجداول المفضلة': 'Favourite schedules',
+    'إخفاء الجداول المفضلة': 'Hide favourite schedules',
+    'ما عندك جداول مفضلة. اضغط النجمة على أي جدول عشان تحفظه هنا.': 'No favourites yet. Tap the star on any schedule to keep it here.',
     'ما قدرنا ننسخ الجدول': 'Could not copy the schedule',
     'موادك': 'Your courses',
     'عدد الساعات اللي تبي تسجلها': 'How many credit hours?',
@@ -440,7 +447,7 @@ function writePref(key, value) {
 }
 
 // Bumped with every release, together with version.json and the ?v= in the pages
-const BUILD = '20261218k';
+const BUILD = '20261218l';
 
 let lang = readPref('lang') === 'en' ? 'en' : 'ar';
 
@@ -456,7 +463,7 @@ function t(text, vars) {
     // Containers the page scripts fill in themselves (already through t())
     const DYNAMIC = '#resultsCount, #loadMoreHint, #fileName, #fileSize, #toastMessage, #coursesList, ' +
         '#instructorsList, #schedulesGrid, #preferredInstructorsDisplay, #registeredSectionsDisplay, ' +
-        '#scriptCode, #pinLabel, #registeredList, #registeredCourse, #registeredOptions, #busyList, #busyFrom, #busyTo, #importModal, #autoStatus, #splitList, #splitCourse, script, .lang-toggle';
+        '#scriptCode, #pinLabel, #registeredList, #registeredCourse, #registeredOptions, #busyList, #busyFrom, #busyTo, #importModal, #autoStatus, #splitList, #splitCourse, #favLabel, #favCount, #favoritesGrid, script, .lang-toggle';
     const textOrigins = new WeakMap();
     const attrOrigins = new WeakMap();
     let titleOrigin = null;

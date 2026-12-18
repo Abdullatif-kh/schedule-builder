@@ -129,9 +129,9 @@ function takeImport() {
 function init() {
     // A shared schedule opens on its own, with or without course data
     window.addEventListener('hashchange', () => {
-        if (/^#(s|import)=/.test(location.hash)) location.reload();
+        if (/^#(s|z|import)=/.test(location.hash)) location.reload();
     });
-    if (location.hash.startsWith('#s=')) {
+    if (/^#[sz]=/.test(location.hash)) {
         showSharedSchedule();
         return;
     }
@@ -2236,6 +2236,9 @@ function createScheduleCard(schedule, index) {
                 <div class="schedule-stats">${stats}</div>
             </div>
             <div class="schedule-actions">
+            <button type="button" class="btn fav-schedule-btn" aria-pressed="false" title="${t('إضافة للجداول المفضلة')}" aria-label="${t('إضافة للجداول المفضلة')}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>
+            </button>
             <button type="button" class="btn share-schedule-btn" title="${t('مشاركة الجدول')}" aria-label="${t('مشاركة الجدول')}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path>
@@ -2268,6 +2271,10 @@ function createScheduleCard(schedule, index) {
 
     card.querySelector('.copy-schedule-btn').addEventListener('click', () => copySchedule(schedule));
     card.querySelector('.share-schedule-btn').addEventListener('click', () => shareSchedule(schedule));
+    const fav = card.querySelector('.fav-schedule-btn');
+    fav.dataset.key = scheduleSignature(units);
+    paintStar(fav, new Set(readFavorites().map(f => f.key)));
+    fav.addEventListener('click', () => toggleFavorite(schedule));
 
     return card;
 }
@@ -2322,9 +2329,116 @@ async function copySchedule(schedule) {
 }
 
 // ===============================================
+// FAVOURITE SCHEDULES
+// The star on a schedule keeps it in this browser, in the same short form as
+// a share link (shareCode). Kept that way, a favourite still opens after the
+// courses are pulled again or the student changes every option, and it costs
+// a few hundred bytes. Open or closed is looked up again from the latest
+// courses when the list is shown, since it is stale the moment it is saved.
+// ===============================================
+const FAVORITES_KEY = 'sb_favorites';
+
+function readFavorites() {
+    try {
+        const list = JSON.parse(readPref(FAVORITES_KEY));
+        return Array.isArray(list) ? list.filter(f => f && typeof f.z === 'string' && typeof f.key === 'string') : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function writeFavorites(list) {
+    writePref(FAVORITES_KEY, JSON.stringify(list));
+    renderFavoritesButton();
+}
+
+function toggleFavorite(schedule) {
+    const key = scheduleSignature(schedule.units);
+    const list = readFavorites();
+    const at = list.findIndex(f => f.key === key);
+    if (at >= 0) {
+        list.splice(at, 1);
+        writeFavorites(list);
+        showToast(t('تم حذف الجدول من الجداول المفضلة'), 'info');
+    } else {
+        list.push({ z: shareCode(schedule), key });
+        writeFavorites(list);
+        showToast(t('تم حفظ الجدول في الجداول المفضلة'), 'success');
+    }
+    if (!DOM.favoritesSection.hidden) renderFavorites();
+    // The same schedule can be on screen twice (results and favourites)
+    const saved = new Set(readFavorites().map(f => f.key));
+    document.querySelectorAll('.fav-schedule-btn').forEach(button => paintStar(button, saved));
+}
+
+function paintStar(button, saved) {
+    const on = saved.has(button.dataset.key);
+    const label = t(on ? 'حذف من الجداول المفضلة' : 'إضافة للجداول المفضلة');
+    button.setAttribute('aria-pressed', String(on));
+    button.title = label;
+    button.setAttribute('aria-label', label);
+}
+
+function renderFavoritesButton() {
+    const count = readFavorites().length;
+    document.getElementById('favCount').textContent = count ? String(count) : '';
+    document.getElementById('favLabel').textContent = t(DOM.favoritesSection.hidden ? 'الجداول المفضلة' : 'إخفاء الجداول المفضلة');
+    document.getElementById('favBtn').setAttribute('aria-expanded', String(!DOM.favoritesSection.hidden));
+}
+
+function renderFavorites() {
+    const status = new Map(((coursesData && coursesData.courses) || []).map(x => [sectionKey(x), x.status]));
+    const grid = document.getElementById('favoritesGrid');
+    grid.innerHTML = '';
+    const list = readFavorites();
+    document.getElementById('favoritesEmpty').hidden = list.length > 0;
+    list.forEach((favorite, i) => {
+        let schedule;
+        try {
+            schedule = readShareCode(favorite.z);
+        } catch (error) {
+            return;
+        }
+        // Open or closed from the latest courses; a section no longer offered shows plain
+        schedule.units.forEach(unit => [unit.theoretical, unit.practical].forEach(section => {
+            if (section) section.status = status.get(sectionKey(section)) || 'مفتوحة';
+        }));
+        schedule.closed = schedule.units.reduce((n, unit) => n +
+            [unit.theoretical, unit.practical].filter(x => x && !isSectionAvailable(x)).length, 0);
+        grid.appendChild(createScheduleCard(schedule, i + 1));
+    });
+}
+
+function setupFavorites() {
+    DOM.favoritesSection = document.getElementById('favoritesSection');
+    document.getElementById('favBtn').addEventListener('click', () => {
+        DOM.favoritesSection.hidden = !DOM.favoritesSection.hidden;
+        renderFavoritesButton();
+        if (!DOM.favoritesSection.hidden) {
+            renderFavorites();
+            DOM.favoritesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+    window.addEventListener('sb:lang', () => {
+        renderFavoritesButton();
+        if (!DOM.favoritesSection.hidden) renderFavorites();
+    });
+    renderFavoritesButton();
+}
+setupFavorites();
+
+// ===============================================
 // SHARING
-// The whole schedule is compressed into the link, after the #. Nothing is
-// uploaded, so it works on a static host like GitHub Pages.
+// The whole schedule travels inside the link, after the #. Nothing is
+// uploaded, so it works on a static host like GitHub Pages and needs no
+// server, no account and no third party. The price is length: a link can
+// only be as short as the schedule it carries.
+//
+// Two formats are read:
+//   #s=  the first one: the schedule as JSON, deflated, in base64. Links sent
+//        before 2026-12-18 use it, so it must keep opening.
+//   #z=  the current one, about 40% shorter (see packBits). New links use
+//        it, on the short page s.html, which forwards to this page.
 // ===============================================
 function packSchedule(schedule) {
     // open/closed is the sender's business and stale by the time it is read: not included
@@ -2366,19 +2480,218 @@ async function pipeBytes(bytes, stream) {
     return new Uint8Array(await new Response(piped).arrayBuffer());
 }
 
-async function shareLink(schedule) {
-    const json = new TextEncoder().encode(JSON.stringify(packSchedule(schedule)));
-    const bytes = await pipeBytes(json, new CompressionStream('deflate-raw'));
-    let binary = '';
-    bytes.forEach(b => { binary += String.fromCharCode(b); });
-    const code = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    return location.origin + location.pathname + '#s=' + code;
+// ---- the #z= format
+//
+// Why not just compress JSON better: deflate barely helps on a few hundred
+// bytes of short Arabic strings, and UTF-8 spends 2 bytes on every Arabic
+// letter. So the schedule is written as bits:
+//   - text in a 6-bit alphabet (Arabic letters, digits, space and a few
+//     marks), so one letter is one character of the link. Anything else is
+//     written as an escape plus its 16-bit code.
+//   - every distinct text once, then referred to by number: a lab usually
+//     repeats its theory's code, name and instructor.
+//   - section numbers and rooms that are plain numbers as numbers.
+//   - times as 5-minute steps from 6:00, in one byte each.
+//   - placeholders such as "لم يحدد من الكلية" or "غير محدد" are dropped.
+// Base64url then turns every 6 bits into one character.
+const SHARE_VERSION = 1;
+const LETTERS = (() => {
+    const list = ['', '', ' '];          // 0 ends a text, 1 escapes, 2 is a space
+    for (let c = 0x0621; c <= 0x063A; c++) list.push(String.fromCharCode(c));
+    for (let c = 0x0641; c <= 0x064A; c++) list.push(String.fromCharCode(c));
+    list.push(...'0123456789()-./');
+    list.push(...'،:,&+_ـ', '\u064E', '\u0650', '\u0651');   // fatha, kasra, shadda
+    return list;                          // 64 symbols
+})();
+const LETTER_INDEX = new Map(LETTERS.map((ch, i) => [ch, i]).filter(([ch]) => ch));
+const PLACEHOLDER = text => UNKNOWN_INSTRUCTORS.has(String(text || '').trim()) ? '' : String(text || '').trim();
+
+function bitWriter() {
+    const bytes = [];
+    let bit = 0;
+    const put = (value, width) => {
+        for (let i = width - 1; i >= 0; i--) {
+            if (bit % 8 === 0) bytes.push(0);
+            if ((value >> i) & 1) bytes[bytes.length - 1] |= 128 >> (bit % 8);
+            bit++;
+        }
+    };
+    // Small numbers in few bits: groups of 4 bits, each with a "more" flag
+    const num = n => {
+        n = Math.max(0, Math.floor(n));
+        do {
+            const rest = Math.floor(n / 16);
+            put(rest > 0 ? 1 : 0, 1);
+            put(n % 16, 4);
+            n = rest;
+        } while (n > 0);
+    };
+    return { put, num, bytes: () => Uint8Array.from(bytes) };
 }
 
-async function readSharedSchedule(code) {
-    const binary = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
-    const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
-    const json = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
+function bitReader(bytes) {
+    let bit = 0;
+    const get = width => {
+        let value = 0;
+        for (let i = 0; i < width; i++) {
+            const byte = bytes[bit >> 3];
+            if (byte === undefined) throw new Error('short link');
+            value = (value << 1) | ((byte >> (7 - (bit % 8))) & 1);
+            bit++;
+        }
+        return value;
+    };
+    const num = () => {
+        let n = 0, scale = 1, more;
+        do {
+            more = get(1);
+            n += get(4) * scale;
+            scale *= 16;
+            if (scale > 16 ** 8) throw new Error('bad number');
+        } while (more);
+        return n;
+    };
+    return { get, num };
+}
+
+function packBits(schedule) {
+    const texts = [], at = new Map();
+    const ref = text => {
+        text = String(text ?? '');
+        if (!at.has(text)) { at.set(text, texts.length); texts.push(text); }
+        return at.get(text);
+    };
+    // A section number or room is either a plain number or a text
+    const field = value => {
+        value = PLACEHOLDER(value);
+        return /^[1-9]\d{0,8}$/.test(value) ? { n: Number(value) } : { t: ref(value) };
+    };
+    const units = schedule.units.map(unit => [unit.totalCredits, [unit.theoretical, unit.practical].map(x => x && {
+        code: ref(x.code), name: ref(x.name), id: field(x.sectionId), who: ref(PLACEHOLDER(x.instructor)),
+        hours: parseInt(x.creditHours) || 0,
+        times: x.schedule.sessions.map(m => [m.day, timeToMinutes(m.startTime), timeToMinutes(m.endTime), field(m.room)])
+    })]);
+
+    const w = bitWriter();
+    w.put(SHARE_VERSION, 4);
+    w.num(texts.length);
+    for (const text of texts) {
+        for (const ch of text) {
+            const i = LETTER_INDEX.get(ch);
+            if (i !== undefined) w.put(i, 6);
+            else {
+                const code = ch.codePointAt(0);
+                if (code > 0xffff) continue;
+                w.put(1, 6);
+                w.put(code, 16);
+            }
+        }
+        w.put(0, 6);
+    }
+    const refBits = Math.max(1, Math.ceil(Math.log2(texts.length)));
+    const putField = f => {
+        w.put(f.n !== undefined ? 1 : 0, 1);
+        if (f.n !== undefined) w.num(f.n); else w.put(f.t, refBits);
+    };
+    // 5-minute steps from 6:00: a byte covers 6:00 to 3:15 at night
+    const step = minutes => Math.min(255, Math.max(0, Math.round((minutes - 360) / 5)));
+    w.num(units.length);
+    for (const [credits, sections] of units) {
+        w.num(credits);
+        w.put(sections[0] ? 1 : 0, 1);
+        w.put(sections[1] ? 1 : 0, 1);
+        for (const x of sections) {
+            if (!x) continue;
+            w.put(x.code, refBits);
+            w.put(x.name, refBits);
+            putField(x.id);
+            w.put(x.who, refBits);
+            w.num(x.hours);
+            w.num(x.times.length);
+            for (const [day, from, to, room] of x.times) {
+                w.put(day, 3);
+                w.put(step(from), 8);
+                w.put(Math.min(255, Math.max(0, Math.round((to - from) / 5))), 8);
+                putField(room);
+            }
+        }
+    }
+    return w.bytes();
+}
+
+// Back to the array form of packSchedule(), so both formats go through the
+// same checks in unpackSchedule().
+function unpackBits(bytes) {
+    const r = bitReader(bytes);
+    if (r.get(4) !== SHARE_VERSION) throw new Error('unknown version');
+    const count = r.num();
+    if (count > 400) throw new Error('bad size');
+    const texts = [];
+    for (let i = 0; i < count; i++) {
+        let text = '';
+        for (let guard = 0; guard < 200; guard++) {
+            const c = r.get(6);
+            if (c === 0) break;
+            text += c === 1 ? String.fromCharCode(r.get(16)) : (LETTERS[c] || '');
+        }
+        texts.push(text);
+    }
+    const refBits = Math.max(1, Math.ceil(Math.log2(count)));
+    const text = () => {
+        const i = r.get(refBits);
+        if (i >= texts.length) throw new Error('bad reference');
+        return texts[i];
+    };
+    const field = () => (r.get(1) ? String(r.num()) : text());
+    const clock = minutes => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+    const units = r.num();
+    if (units < 1 || units > 20) throw new Error('bad size');
+    const packed = [];
+    for (let u = 0; u < units; u++) {
+        const credits = r.num();
+        const has = [r.get(1), r.get(1)];
+        const sections = has.map((present, k) => {
+            if (!present) return 0;
+            const code = text(), name = text(), id = field(), who = text(), hours = r.num();
+            const n = r.num();
+            if (n > 20) throw new Error('bad size');
+            const times = [];
+            for (let i = 0; i < n; i++) {
+                const day = r.get(3), from = 360 + r.get(8) * 5, length = r.get(8) * 5;
+                times.push([day, clock(from), clock(Math.min(from + length, 1439)), field()]);
+            }
+            return [code, name, id, k === 0 ? 'نظري' : 'عملي', String(hours), '', who, times];
+        });
+        packed.push([credits, sections[0], sections[1]]);
+    }
+    return packed;
+}
+
+const toBase64Url = bytes => {
+    let binary = '';
+    bytes.forEach(b => { binary += String.fromCharCode(b); });
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const fromBase64Url = code => Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+
+function shareCode(schedule) {
+    return toBase64Url(packBits(schedule));
+}
+
+async function shareLink(schedule) {
+    // s.html, a page of its own with a one-letter name, only forwards here
+    return location.origin + location.pathname.replace(/[^/]*$/, '') + 's#z=' + shareCode(schedule);
+}
+
+function readShareCode(code) {
+    return unpackSchedule(unpackBits(fromBase64Url(code)));
+}
+
+async function readSharedSchedule(hash) {
+    if (hash.startsWith('#z=')) return readShareCode(hash.slice(3));
+    // the first format (#s=)
+    const json = await pipeBytes(fromBase64Url(hash.slice(3)), new DecompressionStream('deflate-raw'));
     return unpackSchedule(JSON.parse(new TextDecoder().decode(json)));
 }
 
@@ -2397,7 +2710,7 @@ async function showSharedSchedule() {
     document.body.classList.add('shared-view');
     let schedule = null;
     try {
-        schedule = await readSharedSchedule(location.hash.slice(3));
+        schedule = await readSharedSchedule(location.hash);
     } catch (error) {
         console.error(error);
     }
